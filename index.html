@@ -1987,6 +1987,100 @@ function rentForklift(model){
  render();
 }
 
+function buyBatteryRoom(){
+ const cost=80000;
+ const capacity=10;
+ const initialBatteries=2;
+
+ if(S.batterySystem.room){
+  alert("Akumulatorownia jest już wybudowana.");
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków na budowę akumulatorowni.");
+  return;
+ }
+
+ if(S.fleet.length+initialBatteries>capacity){
+  alert("Obecna flota jest zbyt duża. Akumulatorownia o pojemności 10 baterii nie pomieści dwóch akumulatorów zapasowych.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+ S.batterySystem.room=true;
+ S.batterySystem.roomUpgraded=false;
+
+ for(let i=0;i<initialBatteries;i++){
+  S.batteryBank.push({
+   id:S.batteryNextId++,
+   charge:100,
+   chargingUntilHour:0
+  });
+ }
+
+ log("Wybudowano akumulatorownię. Do dyspozycji są dwa naładowane akumulatory zapasowe.");
+ saveGame();
+ render();
+}
+
+function addBatteryPack(){
+ const cost=10000;
+ const capacity=S.batterySystem.roomUpgraded?20:10;
+
+ if(!S.batterySystem.room){
+  alert("Najpierw wybuduj akumulatorownię.");
+  return;
+ }
+
+ if(S.fleet.length+S.batteryBank.length+2>capacity){
+  alert("Brak miejsca na kolejne dwa akumulatory. Rozbuduj akumulatorownię.");
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków na zakup akumulatorów.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+
+ for(let i=0;i<2;i++){
+  S.batteryBank.push({
+   id:S.batteryNextId++,
+   charge:100,
+   chargingUntilHour:0
+  });
+ }
+
+ log("Zakupiono dwa dodatkowe akumulatory do akumulatorowni.");
+ saveGame();
+ render();
+}
+
+function upgradeBatteryRoom(){
+ const cost=40000;
+
+ if(!S.batterySystem.room||S.batterySystem.roomUpgraded){
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków na rozbudowę akumulatorowni.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+ S.batterySystem.roomUpgraded=true;
+
+ log("Rozbudowano akumulatorownię. Pojemność wzrosła do 20 akumulatorów.");
+ saveGame();
+ render();
+}
+
 function endRental(id){
  const v=S.fleet.find(x=>x.id===id);
 

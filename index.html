@@ -433,6 +433,13 @@ palletRepairUntilHour:0,
 palletRepairWorkerId:null,
 staffReductionUntilHour:0,
 shipmentHoldUntilHour:0,
+  batterySystem:{
+ room:false,
+ roomUpgraded:false,
+ chargers:false
+},
+batteryBank:[],
+batteryNextId:1,
   warehouse:{
  level:1,
  capacity:30,
@@ -454,7 +461,18 @@ upgrades:{
  warehouseCare:1
 },
   employees:[{id:1,name:randomEmployeeName(),role:"Magazynier",salary:3800,hours:180,skill:0,udt:true,promotionLevel:0,trainedBasic:false,trainedAdvanced:false}],
-  fleet:[{id:1,model:"RX18",rented:true,condition:92,hours:1250,broken:false,serviceHours:0,serviceUntilHour:0}],
+ fleet:[{
+ id:1,
+ model:"RX18",
+ rented:true,
+ condition:92,
+ hours:1250,
+ broken:false,
+ serviceHours:0,
+ serviceUntilHour:0,
+ batteryCharge:100,
+ batteryChargingUntilHour:0
+}],
   contracts:[],offers:[],nextId:2,
   finances:{income:0,cost:0,penalties:0,tax:0,history:[]},
   rescue:{used:0,bankDebt:0,bankDeadline:0,bankrupt:false},
@@ -546,6 +564,25 @@ merged.shipmentHoldUntilHour=Math.max(
  Math.floor(Number(merged.shipmentHoldUntilHour)||0)
 );
  merged.warehouse={...base.warehouse,...(data.warehouse||{})};
+ merged.batterySystem={
+ ...base.batterySystem,
+ ...(data.batterySystem||{})
+};
+
+merged.batteryBank=Array.isArray(data.batteryBank)
+ ?data.batteryBank
+ :[];
+
+merged.batteryBank.forEach(b=>{
+ b.charge=clamp(Number(b.charge??100),0,100);
+ b.chargingUntilHour=Math.max(0,Number(b.chargingUntilHour)||0);
+});
+
+merged.batteryNextId=Math.max(
+ Number(data.batteryNextId)||1,
+ ...merged.batteryBank.map(b=>(Number(b.id)||0)+1),
+ 1
+);
 
 merged.warehouse.level=clamp(
  Math.round(Number(merged.warehouse.level)||1),
@@ -593,7 +630,11 @@ merged.warehouse.capacity=warehouseCapacities[merged.warehouse.level];
   v.hours??=0;
   v.broken??=false;
   v.rented??=false;
-
+v.batteryCharge=clamp(Number(v.batteryCharge??100),0,100);
+v.batteryChargingUntilHour=Math.max(
+ 0,
+ Number(v.batteryChargingUntilHour)||0
+);
   v.serviceUntilHour=Math.max(
    0,
    Math.floor(Number(v.serviceUntilHour)||0)

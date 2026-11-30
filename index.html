@@ -1834,6 +1834,29 @@ function developmentView(){
   </button>
  </div>
  <div class="card" style="margin-top:12px">
+ <h3>🔋 Mocniejsze ładowarki</h3>
+ <p>Modernizacja systemu ładowania akumulatorów we flocie.</p>
+ <p>Skrócenie czasu ładowania: <b class="good">30%</b></p>
+ <p>Standardowe ładowanie:</p>
+ <ul>
+  <li>20% → 100%: 8 godzin</li>
+  <li>30% → 100%: 7 godzin</li>
+ </ul>
+ <p>Po modernizacji czas jest skrócony o 30% (w grze zaokrąglany w górę do pełnej godziny).</p>
+ <p>Koszt modernizacji: <b class="price">30 000 zł</b></p>
+ <p>Status:
+  ${S.batterySystem.chargers?
+   '<b class="good">Mocniejsze ładowarki zainstalowane</b>':
+   '<b class="muted">Standardowe ładowarki</b>'}
+ </p>
+ <button onclick="buyBatteryChargers()"
+  ${S.batterySystem.chargers||S.money<30000?"disabled":""}>
+  ${S.batterySystem.chargers?"Modernizacja ukończona":"Ulepsz ładowarki · 30 000 zł"}
+ </button>
+ ${S.batterySystem.chargers?
+  '<p class="muted">Koszt serwisowania akumulatorów wzrasta do 750 zł za sztukę miesięcznie.</p>':""}
+</div>
+ <div class="card" style="margin-top:12px">
   <h3>Organizacja pracy</h3>
   <p>Aktualna liczba zmian: <b>${S.shiftCount}</b></p>
   <p>Poziom planowania: ${S.upgrades.planning}</p>
@@ -2158,7 +2181,27 @@ function upgradeBatteryRoom(){
  saveGame();
  render();
 }
+function buyBatteryChargers(){
+ const cost=30000;
 
+ if(S.batterySystem.chargers){
+  alert("Mocniejsze ładowarki są już zainstalowane.");
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków na zakup mocniejszych ładowarek.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+ S.batterySystem.chargers=true;
+
+ log("Zmodernizowano ładowarki. Czas ładowania akumulatorów skrócono o 30%.");
+ saveGame();
+ render();
+}
 function endRental(id){
  const v=S.fleet.find(x=>x.id===id);
 

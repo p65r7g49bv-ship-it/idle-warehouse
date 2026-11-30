@@ -295,7 +295,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
   padding:13px;
  }
 }
-
+.tutorial-guide{
+ pointer-events:none;
+}
+.tutorial-guide .tutorial-panel{
+ pointer-events:auto;
+}
+.tutorial-guide button,
+.tutorial-screen button{
+ pointer-events:auto;
+}
+ 
 </style>
 </head>
 <body>
@@ -1185,6 +1195,170 @@ function updateEventArea(){
   resolveEvent(Number(button.dataset.choice));
  };
 }
+ /* SAMOUCZEK — OBSŁUGA */
+
+const tutorialSteps=[
+ {
+  tab:"fleet",
+  title:"1. Flota wózków",
+  text:"To tutaj zarządzasz swoimi wózkami widłowymi. Możesz kupować i wynajmować kolejne maszyny. Zwracaj uwagę na stan techniczny oraz poziom naładowania akumulatora."
+ },
+ {
+  tab:"staff",
+  title:"2. Pracownicy",
+  text:"Pracownicy obsługują wózki i realizują transport palet. Ich wydajność zależy od stanowiska, doświadczenia i awansów. Rozwijaj zespół, aby zwiększać tempo pracy magazynu."
+ },
+ {
+  tab:"warehouse",
+  title:"3. Magazyn",
+  text:"Tutaj kontrolujesz pojemność magazynu, zajęte miejsca paletowe i stan techniczny obiektu. Pamiętaj, że uszkodzony magazyn może ograniczyć lub całkowicie zatrzymać działalność."
+ },
+ {
+  tab:"contracts",
+  title:"4. Kontrakty",
+  text:"Kontrakty transportowe to podstawowe źródło przychodów firmy. Wybieraj zlecenia dopasowane do możliwości swojej floty. Czerwone oferty dotyczą długoterminowego wynajmu powierzchni magazynowej, a złote oznaczają kontrakty specjalne. Na początek podpisz jeden zwykły kontrakt transportowy."
+ },
+ {
+  tab:"finance",
+  title:"5. Finanse",
+  text:"W finansach kontrolujesz przychody, wydatki i historię rozliczeń. Pamiętaj, że co 30 dni z kapitału pobierane są miesięczne koszty utrzymania przedsiębiorstwa."
+ },
+ {
+  tab:"development",
+  title:"6. Rozwój firmy",
+  text:"Tutaj inwestujesz w rozwój przedsiębiorstwa. Możesz ulepszać logistykę, automatyzację, szkolenia, utrzymanie magazynu i floty. Dobrze dobrane inwestycje zwiększą możliwości firmy."
+ }
+];
+
+function renderTutorial(){
+ const layer=document.getElementById("tutorialLayer");
+ if(!layer)return;
+
+ document.querySelectorAll(".tutorial-target").forEach(el=>{
+  el.classList.remove("tutorial-target");
+ });
+
+ if(S.tutorial.status==="choice"){
+  layer.innerHTML=`
+   <div class="tutorial-screen">
+    <div class="tutorial-panel">
+     <h2>Witaj w Idle Warehouse!</h2>
+     <p>Właśnie rozpoczynasz działalność swojego przedsiębiorstwa logistycznego.</p>
+     <p>Możesz przejść krótki samouczek, który pokaże Ci najważniejsze elementy zarządzania firmą.</p>
+     <div class="actions">
+      <button onclick="startTutorial()">Rozpocznij samouczek</button>
+      <button class="secondary" onclick="skipTutorial()">Pomiń samouczek</button>
+     </div>
+    </div>
+   </div>`;
+  return;
+ }
+
+ if(S.tutorial.status==="setup"){
+  layer.innerHTML=`
+   <div class="tutorial-screen">
+    <div class="tutorial-panel">
+     <h2>Twoja firma jest gotowa!</h2>
+     <p>Ostatni krok. Nadaj swojemu magazynowi nazwę i rozpocznij działalność.</p>
+     <input id="tutorialWarehouseName" maxlength="35"
+      placeholder="Nazwa magazynu" value="">
+     <div class="actions">
+      <button onclick="finishTutorial()">Rozpocznij grę</button>
+     </div>
+    </div>
+   </div>`;
+  return;
+ }
+
+ if(S.tutorial.status!=="active"){
+  layer.innerHTML="";
+  return;
+ }
+
+ const step=tutorialSteps[S.tutorial.step];
+ if(!step)return;
+
+ const target=document.querySelector(
+  `#navigation button[data-tab="${step.tab}"]`
+ );
+
+ if(target)target.classList.add("tutorial-target");
+
+ const canContinue=
+  S.tutorial.tabVisited&&
+  (S.tutorial.step!==3||S.tutorial.contractSigned);
+
+ layer.innerHTML=`
+  <div class="tutorial-guide">
+   <h3>${step.title}</h3>
+   <p>${step.text}</p>
+   <p class="small">
+    ${S.tutorial.step===3&&!S.tutorial.contractSigned
+     ?"Wybierz zwykły kontrakt transportowy i podpisz go, aby kontynuować."
+     :!S.tutorial.tabVisited
+      ?"Kliknij podświetloną zakładkę, aby zobaczyć jej zawartość."
+      :"Możesz przejść do następnego punktu."}
+   </p>
+   <div class="actions">
+    <button onclick="nextTutorialStep()" ${canContinue?"":"disabled"}>
+     Dalej
+    </button>
+   </div>
+  </div>`;
+}
+
+function startTutorial(){
+ S.tutorial.status="active";
+ S.tutorial.step=0;
+ S.tutorial.tabVisited=false;
+ S.tutorial.contractSigned=false;
+ activeTab="company";
+ saveGame();
+ render();
+}
+
+function skipTutorial(){
+ S.tutorial.status="setup";
+ saveGame();
+ renderTutorial();
+}
+
+function nextTutorialStep(){
+ if(S.tutorial.status!=="active")return;
+ if(!S.tutorial.tabVisited)return;
+ if(S.tutorial.step===3&&!S.tutorial.contractSigned)return;
+
+ if(S.tutorial.step>=tutorialSteps.length-1){
+  S.tutorial.status="setup";
+  saveGame();
+  renderTutorial();
+  return;
+ }
+
+ S.tutorial.step++;
+ S.tutorial.tabVisited=false;
+ activeTab="company";
+ saveGame();
+ render();
+}
+
+function finishTutorial(){
+ const input=document.getElementById("tutorialWarehouseName");
+ const name=(input?.value||"").trim();
+
+ if(!name){
+  alert("Podaj nazwę swojego magazynu.");
+  return;
+ }
+
+ S.warehouseName=name.slice(0,35);
+ S.tutorial.status="done";
+ activeTab="company";
+
+ log("Rozpoczęto działalność magazynu "+S.warehouseName+".");
+ saveGame();
+ render();
+}
 function render(){
  updateTop();
  updateEventArea();
@@ -1222,6 +1396,8 @@ function render(){
    </div>
   `;
  }
+
+ renderTutorial();
 }
 
 document.getElementById("navigation").addEventListener("click",function(event){

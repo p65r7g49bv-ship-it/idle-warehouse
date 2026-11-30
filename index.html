@@ -1897,7 +1897,12 @@ function monthlyCostBreakdown(){
  const wages=S.employees.reduce((a,e)=>a+e.salary,0);
  const employerCosts=Math.round(wages*0.23);
  const rent=S.fleet.filter(v=>v.rented).reduce((a,v)=>a+(MODELS[v.model]?.rent||0),0);
- const electricity=S.fleet.reduce((a,v)=>a+(MODELS[v.model]?.energy||0)*8*22*2,0);
+ const electricity=3500+(S.warehouse.level-1)*5000;
+const batteryCount=S.fleet.length+S.batteryBank.length;
+const batteryService=batteryCount*(S.batterySystem.chargers?750:500);
+const batteryRoom=S.batterySystem.room
+ ?(S.batterySystem.roomUpgraded?7500:5000)
+ :0;
  const water=staffedForklifts()*450;
  const clothing=S.employees.length*90;
  const land=S.warehouse.level<=3?40000:75000;
@@ -1916,14 +1921,15 @@ function monthlyCostBreakdown(){
  15000+
  S.employees.length*1500+
  Math.max(0,S.shiftCount-1)*5000;
- const gross=wages+employerCosts+rent+electricity+water+clothing+land+maintenance+facilities+cleaningCompany+administration;
+ const gross=wages+employerCosts+rent+electricity+water+clothing+land+maintenance+facilities+cleaningCompany+administration+batteryService+batteryRoom;
  const total=Math.round(gross);
 
  return {
   wages,employerCosts,rent,electricity,water,clothing,land,maintenance,
-    facilities,cleaningCompany,administration,gross,discount:0,total
+  facilities,cleaningCompany,administration,
+  batteryService,batteryRoom,
+  gross,discount:0,total
  };
-}
 
 function monthlyCosts(){
  return monthlyCostBreakdown().total;
@@ -1949,7 +1955,9 @@ function financeView(){
   ["Wynagrodzenia pracowników",c.wages],
   ["Składki i obciążenia pracodawcy (23%)",c.employerCosts],
   ["Wynajem wózków",c.rent],
-  ["Energia elektryczna floty",c.electricity],
+  ["Energia elektryczna",c.electricity],
+  ["Utrzymanie akumulatorowni",c.batteryRoom],
+  ["Serwis akumulatorów",c.batteryService],
   ["Woda – operatorzy wózków",c.water],
   ["Odzież robocza",c.clothing],
   ["Utrzymanie terenu i powierzchni",c.land],

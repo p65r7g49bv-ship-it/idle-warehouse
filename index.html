@@ -1354,10 +1354,67 @@ function fleetView(){
      `}
    </div>
   `;
- }).join("");
 
- return `
-  <h2>🚜 Oferta zakupu i wynajmu</h2>
+  }).join("");
+
+  const batteryCapacity=S.batterySystem.roomUpgraded?20:10;
+  const batteryTotal=S.fleet.length+S.batteryBank.length;
+  const batteryReady=S.batteryBank.filter(b=>
+   Number(b.charge)>=100&&
+   !Number(b.chargingUntilHour||0)
+  ).length;
+  const batteryCharging=
+   S.batteryBank.filter(b=>
+    Number(b.chargingUntilHour||0)>S.gameHour
+   ).length+
+   S.fleet.filter(v=>
+    Number(v.batteryChargingUntilHour||0)>S.gameHour
+   ).length;
+
+  const batteryPanel=`
+   <h2 style="margin-top:22px">🔋 Akumulatorownia</h2>
+   <div class="card">
+    ${!S.batterySystem.room?`
+     <p>Akumulatorownia nie została jeszcze wybudowana.</p>
+     <p>Budowa: <b class="price">80 000 zł</b></p>
+     <p>Wyposażenie początkowe: 2 naładowane akumulatory zapasowe.</p>
+     <p>Pojemność: 10 akumulatorów łącznie z zamontowanymi we wózkach.</p>
+     <p>Koszt utrzymania: 5 000 zł miesięcznie.</p>
+     <button onclick="buyBatteryRoom()"
+      ${S.money<80000||S.fleet.length+2>10?"disabled":""}>
+      Wybuduj akumulatorownię · 80 000 zł
+     </button>
+     ${S.fleet.length+2>10?
+      '<p class="bad">Obecna flota przekracza pojemność początkowej akumulatorowni.</p>':""}
+    `:`
+     <p>Status: <b class="good">Akumulatorownia działa</b></p>
+     <p>Akumulatory łącznie: <b>${batteryTotal} / ${batteryCapacity}</b></p>
+     <p>Gotowe do wymiany: <b class="good">${batteryReady}</b></p>
+     <p>W trakcie ładowania: <b>${batteryCharging}</b></p>
+     <p>Akumulatory zapasowe: <b>${S.batteryBank.length}</b></p>
+     <p>Koszt utrzymania: <b class="price">${S.batterySystem.roomUpgraded?"7 500":"5 000"} zł / miesiąc</b></p>
+     <p class="muted">Każdy wózek posiada własny akumulator. Zapasowe akumulatory są automatycznie wymieniane, gdy bateria wózka osiągnie 30%, o ile dostępna jest w pełni naładowana sztuka.</p>
+
+     <button onclick="addBatteryPack()"
+      ${S.money<10000||batteryTotal+2>batteryCapacity?"disabled":""}>
+      Dokup 2 akumulatory · 10 000 zł
+     </button>
+
+     ${!S.batterySystem.roomUpgraded?`
+      <button onclick="upgradeBatteryRoom()"
+       ${S.money<40000?"disabled":""}>
+       Rozbuduj pojemność do 20 · 40 000 zł
+      </button>
+     `:`
+      <p class="good">Pojemność rozbudowana do 20 akumulatorów.</p>
+     `}
+    `}
+   </div>
+  `;
+
+  return `
+   <h2>🚜 Oferta zakupu i wynajmu</h2>
+
 
   
   <div class="card">
@@ -1404,7 +1461,7 @@ function fleetView(){
    ${internActive&&S.money<repairCost&&repairList.length>0?
     '<p class="bad">Za mało środków na naprawę całej floty.</p>':""}
   </div>
-
+   ${batteryPanel}
   <h2 style="margin-top:22px">Twoja flota</h2>
 
   <p class="muted">

@@ -765,6 +765,93 @@ function log(text){
 }
 function activeContracts(){return S.contracts.filter(c=>!c.done&&!c.failed)}
 function contractLimit(){return 2+S.upgrades.planning}
+ function batteryChargingHours(charge){
+ const baseHours=(100-charge)/10;
+ return Math.max(
+  1,
+  Math.ceil(baseHours*(S.batterySystem.chargers?0.7:1))
+ );
+}
+
+function updateBatteryCharging(){
+ S.batteryBank.forEach(b=>{
+  if(
+   Number(b.chargingUntilHour||0)>0&&
+   S.gameHour>=Number(b.chargingUntilHour)
+  ){
+   b.charge=100;
+   b.chargingUntilHour=0;
+   log("Akumulator zapasowy został naładowany i jest gotowy do wymiany.");
+  }
+ });
+
+ S.fleet.forEach(v=>{
+  if(
+   Number(v.batteryChargingUntilHour||0)>0&&
+   S.gameHour>=Number(v.batteryChargingUntilHour)
+  ){
+   v.batteryCharge=100;
+   v.batteryChargingUntilHour=0;
+   log("Akumulator wózka "+MODELS[v.model].name+" został naładowany do 100%. Wózek jest ponownie dostępny.");
+  }
+ });
+}
+
+function consumeForkliftBattery(v){
+ if(Number(v.batteryChargingUntilHour||0)>S.gameHour)return;
+
+ let charge=clamp(Number(v.batteryCharge??100),0,100);
+ const nextCharge=charge-7.5;
+
+ if(
+  S.batterySystem.room&&
+  charge>30&&
+  nextCharge<=30
+ ){
+  const spareIndex=S.batteryBank.findIndex(b=>
+   Number(b.charge)>=100&&
+   !Number(b.chargingUntilHour||0)
+  );
+
+  if(spareIndex>=0){
+   const replacement=S.batteryBank.splice(spareIndex,1)[0];
+
+   S.batteryBank.push({
+    id:S.batteryNextId++,
+    charge:30,
+    chargingUntilHour:S.gameHour+batteryChargingHours(30)
+   });
+
+   v.batteryCharge=100;
+   v.batteryChargingUntilHour=0;
+
+   log(
+    "Automatyczna wymiana akumulatora wózka "+
+    MODELS[v.model].name+
+    ". Rozładowany akumulator trafił do ładowania."
+   );
+
+   return;
+  }
+ }
+
+ if(nextCharge<=20){
+  v.batteryCharge=20;
+  v.batteryChargingUntilHour=
+   S.gameHour+batteryChargingHours(20);
+
+  log(
+   "Wózek "+MODELS[v.model].name+
+   " został wyłączony z pracy z powodu rozładowanego akumulatora. "+
+   "Ładowanie potrwa około "+
+   batteryChargingHours(20)+" godzin."
+  );
+
+  return;
+ }
+
+ v.batteryCharge=Math.max(20,nextCharge);
+}
 function forkliftInRoutineService(v){
  return !!v.rented&&
   Number(v.serviceUntilHour||0)>0&&
@@ -775,7 +862,8 @@ function forklifts(){
  return S.fleet.filter(v=>
   !v.broken&&
   v.condition>0&&
-  !forkliftInRoutineService(v)
+  !forkliftInRoutineService(v)&&
+  !(Number(v.batteryChargingUntilHour||0)>S.gameHour)
  );
 }
 function maxLoad(){return forklifts().reduce((m,v)=>Math.max(m,MODELS[v.model]?.load||0),0)}
@@ -2775,8 +2863,10 @@ function tickFrame(now){
 
 function hourlyTick(){
  if(S.rescue.bankrupt)return;
- S.gameHour++;
- S.dayHours++;
+S.gameHour++;
+S.dayHours++;
+
+updateBatteryCharging();
 
 const workers=employeesForShift(getShift());
 const usable=forklifts();
@@ -2982,6 +3072,7 @@ if(operatorCount>0){
 
   usable.slice(0,operatorCount).forEach(v=>{
   v.hours++;
+  consumeForkliftBattery(v);
 
   const wear=S.upgrades.maintenance>=2?.035*.9:.035;
   v.condition=clamp(v.condition-wear,0,100);

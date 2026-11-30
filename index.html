@@ -2007,10 +2007,9 @@ const finishedCards=finished.map(c=>{
   <p>Zaliczka przy podpisaniu (20%): <span class="good"><b>${money(o.advance)}</b></span></p>
   <p>Płatność po zakończeniu (80%): <b>${money(o.balance)}</b></p>
   <button
- onclick="acceptContract(${o.id})"
- ${S.tutorial.status==="active"&&S.tutorial.step===3&&!o.special?'data-tutorial-accept="1"':""}
- ${activeContracts().length>=contractLimit()?"disabled":""}>
+ <button onclick="acceptContract(${o.id})" ${activeContracts().length>=contractLimit()?"disabled":""}>
  Przyjmij kontrakt
+</button>
 </button>
  </div>`;
 }
@@ -2030,7 +2029,12 @@ return `<div class="card ${o.special?"special-contract":""}">
    <p>Kara za niewykonanie: <span class="bad"><b>${money(o.penalty)}</b></span></p>
    ${o.special?'<p class="bad"><b>Utrata reputacji: 10 pkt</b></p>':""}
    ${!o.special?'<p>Reputacja po wykonaniu: +'+num(o.rep)+'</p>':""}
-   <button onclick="acceptContract(${o.id})" ${activeContracts().length>=contractLimit()?"disabled":""}>Przyjmij kontrakt</button>
+   <button
+ onclick="acceptContract(${o.id})"
+ ${S.tutorial.status==="active"&&S.tutorial.step===3&&!o.special?'data-tutorial-accept="1"':""}
+ ${activeContracts().length>=contractLimit()?"disabled":""}>
+ Przyjmij kontrakt
+</button>
   </div>`;
  }).join("")||'<div class="empty">Brak dostępnych ofert. Rozbuduj flotę lub magazyn.</div>'}</div>
 
@@ -3095,13 +3099,6 @@ function acceptContract(id){
 
   S.offers=S.offers.filter(x=>x.id!==id);
 
-if(
- S.tutorial.status==="active"&&
- S.tutorial.step===3&&
- !o.special
-){
- S.tutorial.contractSigned=true;
-}
 
 if(S.offers.length===0)generateOffers();
 
@@ -3155,6 +3152,14 @@ render();
  });
 
  S.offers=S.offers.filter(x=>x.id!==id);
+
+ if(
+  S.tutorial.status==="active"&&
+  S.tutorial.step===3&&
+  !o.special
+ ){
+  S.tutorial.contractSigned=true;
+ }
 
  if(S.offers.length===0)generateOffers();
 

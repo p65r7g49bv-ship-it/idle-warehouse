@@ -227,6 +227,75 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  #content table{font-size:9px}
  #content td,#content th{padding:6px 4px}
 }
+ 
+/* SAMOUCZEK */
+#tutorialLayer{
+ position:relative;
+ z-index:10000;
+}
+.tutorial-screen{
+ position:fixed;
+ inset:0;
+ z-index:10000;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ background:rgba(0,0,0,.82);
+}
+.tutorial-panel{
+ width:min(540px,100%);
+ padding:22px;
+ border:2px solid var(--gold);
+ border-radius:14px;
+ background:var(--panel);
+ box-shadow:0 12px 50px rgba(0,0,0,.6);
+}
+.tutorial-panel h2{
+ color:var(--gold);
+ margin-bottom:12px;
+}
+.tutorial-panel p{
+ line-height:1.55;
+}
+.tutorial-panel .actions{
+ justify-content:flex-end;
+ margin-top:18px;
+}
+.tutorial-guide{
+ position:fixed;
+ z-index:9998;
+ left:50%;
+ bottom:18px;
+ transform:translateX(-50%);
+ width:min(620px,calc(100% - 24px));
+ padding:17px;
+ border:2px solid var(--gold);
+ border-radius:12px;
+ background:#192433;
+ box-shadow:0 8px 35px rgba(0,0,0,.75);
+}
+.tutorial-guide h3{
+ color:var(--gold);
+ margin-bottom:8px;
+}
+.tutorial-target{
+ outline:3px solid var(--gold)!important;
+ box-shadow:0 0 0 5px rgba(232,168,62,.25)!important;
+ position:relative;
+ z-index:9999!important;
+}
+.tutorial-locked{
+ opacity:.35!important;
+ pointer-events:none!important;
+}
+@media(max-width:600px){
+ .tutorial-guide{
+  bottom:8px;
+  padding:13px;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -281,6 +350,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  <button data-tab="reports">Raporty</button>
 </nav>
 <main id="content"></main>
+<div id="tutorialLayer"></div>
 <footer>Idle Warehouse · Zarządzaj logistyką, flotą i zespołem</footer>
 </div>
 
@@ -423,6 +493,12 @@ const FUNNY=[
 
 function fresh(){
  return {
+  tutorial:{
+   status:"choice",
+   step:0,
+   tabVisited:false,
+   contractSigned:false
+  },
   warehouseName:"",
   money:20000,rep:0,day:1,gameHour:0,hourProgress:0,dayHours:0,
   lastMaintenanceChargeDay:0,
@@ -527,6 +603,19 @@ function changeReputation(amount,reason=""){
 function migrate(data){
  const base=fresh();
  const merged={...base,...data};
+ merged.tutorial=data.tutorial
+ ?{
+   status:data.tutorial.status||"done",
+   step:Number(data.tutorial.step)||0,
+   tabVisited:!!data.tutorial.tabVisited,
+   contractSigned:!!data.tutorial.contractSigned
+  }
+ :{
+   status:"done",
+   step:6,
+   tabVisited:true,
+   contractSigned:true
+  };
  if(data.lastMaintenanceChargeDay==null){
  merged.lastMaintenanceChargeDay=
   Math.floor((Number(merged.day)||1)/30)*30;

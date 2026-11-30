@@ -2006,10 +2006,8 @@ const finishedCards=finished.map(c=>{
   <p>Wartość całego kontraktu: <span class="good"><b>${money(o.totalValue)}</b></span></p>
   <p>Zaliczka przy podpisaniu (20%): <span class="good"><b>${money(o.advance)}</b></span></p>
   <p>Płatność po zakończeniu (80%): <b>${money(o.balance)}</b></p>
-  <button
  <button onclick="acceptContract(${o.id})" ${activeContracts().length>=contractLimit()?"disabled":""}>
  Przyjmij kontrakt
-</button>
 </button>
  </div>`;
 }

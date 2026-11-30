@@ -1307,8 +1307,13 @@ function fleetView(){
   const m=MODELS[v.model]||MODELS.RX18;
   const needsRepair=v.broken||v.condition<100;
   const individualRepairCost=forkliftRepairCost(v);
+const batteryCharge=clamp(Number(v.batteryCharge??100),0,100);
+const batteryCharging=Number(v.batteryChargingUntilHour||0)>S.gameHour;
+const batteryRemaining=batteryCharging
+ ? Number(v.batteryChargingUntilHour)-S.gameHour
+ : 0;
 
-  return `
+return `
    <div class="card">
     <div class="vehicle">
      <img src="${m.image}" alt="${m.name}" onerror="this.src='${IMG.RX20}'">
@@ -1321,7 +1326,23 @@ function fleetView(){
     </div>
 
     <p>Przepracowane godziny: ${num(v.hours)}</p>
-
+<div class="card" style="margin:10px 0;padding:10px">
+ <p>🔋 Akumulator:
+  <b class="${batteryCharge<=30?"bad":batteryCharge<=50?"price":"good"}">
+   ${num(batteryCharge)}%
+  </b>
+ </p>
+ <div style="height:9px;background:var(--panel2,#333);border-radius:8px;overflow:hidden">
+  <div style="
+   width:${batteryCharge}%;
+   height:100%;
+   background:${batteryCharge<=30?"#d9534f":batteryCharge<=50?"#e0a12f":"#36a269"};
+  "></div>
+ </div>
+ ${batteryCharging?
+  `<p class="bad">⚡ Ładowanie akumulatora — pozostało około ${batteryRemaining} h</p>`:
+  `<p class="muted">Akumulator gotowy do pracy.</p>`}
+</div>
     ${v.rented?
      `
       <p>Cykl serwisowy: ${num(v.serviceHours||0)} / 50 h</p>

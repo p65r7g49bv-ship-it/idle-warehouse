@@ -2257,6 +2257,47 @@ function developmentView(){
  ${S.batterySystem.chargers?
   '<p class="muted">Koszt serwisowania akumulatorów wzrasta do 750 zł za sztukę miesięcznie.</p>':""}
 </div>
+
+ <div class="card" style="margin-top:12px">
+  <h3>🏗️ Modernizacja regałów magazynowych</h3>
+  <p>Wzmocnienie konstrukcji regałów ogranicza ich zużycie podczas codziennej eksploatacji.</p>
+  <p>Aktualny poziom: <b>${S.rackSystem.level}/3</b></p>
+  <p>Łączne ograniczenie zużycia:
+   <b class="good">${Math.round(rackWearReduction()*100)}%</b>
+  </p>
+  <hr>
+  <p><b>Poziom 1 — 30 000 zł</b></p>
+  <p class="small">Grubsze profile konstrukcyjne i dodatkowe zabezpieczenia nóg regałów. 5% wolniejsze zużycie.</p>
+  <p><b>Poziom 2 — 40 000 zł</b></p>
+  <p class="small">Dodatkowe osłony słupów i narożników. Kolejne 10% wolniejszego zużycia.</p>
+  <p><b>Poziom 3 — 60 000 zł</b></p>
+  <p class="small">Profile o podwyższonej wytrzymałości i profesjonalne zabezpieczenia. Kolejne 10% wolniejszego zużycia.</p>
+  <button onclick="buyRackModernization()"
+   ${S.rackSystem.level>=3||S.money<([30000,40000,60000][S.rackSystem.level]||0)?"disabled":""}>
+   ${S.rackSystem.level>=3
+    ?"Modernizacja zakończona"
+    :"Kup poziom "+(S.rackSystem.level+1)+" · "+money([30000,40000,60000][S.rackSystem.level])}
+  </button>
+ </div>
+
+ <div class="card" style="margin-top:12px">
+  <h3>🎓 AM regałów magazynowych</h3>
+  <p>Wdrożenie autonomicznego systemu drobnych napraw i bieżącej konserwacji regałów przez przeszkolonych pracowników.</p>
+  <p>Efekt: <b class="good">+3 punkty stanu regałów za każdego pracownika na zakończonej zmianie.</b></p>
+  <p>Koszt szkolenia: <b class="price">30 000 zł</b></p>
+  <p>Status:
+   ${S.rackSystem.amTraining
+    ?'<b class="good">Szkolenie wdrożone</b>'
+    :'<b class="bad">Brak szkolenia</b>'}
+  </p>
+  <button onclick="buyRackAMTraining()"
+   ${S.rackSystem.amTraining||S.money<30000?"disabled":""}>
+   ${S.rackSystem.amTraining
+    ?"Szkolenie ukończone"
+    :"Wdróż szkolenie AM · 30 000 zł"}
+  </button>
+ </div>
+
  <div class="card" style="margin-top:12px">
   <h3>Organizacja pracy</h3>
   <p>Aktualna liczba zmian: <b>${S.shiftCount}</b></p>
@@ -2612,6 +2653,66 @@ function buyBatteryChargers(){
  saveGame();
  render();
 }
+ 
+function buyRackModernization(){
+ const costs=[30000,40000,60000];
+ const currentLevel=S.rackSystem.level;
+
+ if(currentLevel>=3){
+  alert("Regały posiadają już maksymalny poziom modernizacji.");
+  return;
+ }
+
+ const cost=costs[currentLevel];
+
+ if(S.money<cost){
+  alert("Za mało środków na modernizację regałów.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+ S.rackSystem.level++;
+
+ const reduction=Math.round(rackWearReduction()*100);
+
+ log(
+  "Zmodernizowano regały magazynowe do poziomu "+
+  S.rackSystem.level+". Łączne ograniczenie zużycia: "+
+  reduction+"%."
+ );
+
+ saveGame();
+ render();
+}
+
+function buyRackAMTraining(){
+ const cost=30000;
+
+ if(S.rackSystem.amTraining){
+  alert("Szkolenie AM regałów zostało już wdrożone.");
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków na wdrożenie szkolenia AM.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+ S.rackSystem.amTraining=true;
+
+ log(
+  "Wdrożono szkolenie AM regałów magazynowych. "+
+  "Pracownicy będą automatycznie poprawiać stan regałów "+
+  "po zakończeniu każdej zmiany."
+ );
+
+ saveGame();
+ render();
+}
+
 function endRental(id){
  const v=S.fleet.find(x=>x.id===id);
 

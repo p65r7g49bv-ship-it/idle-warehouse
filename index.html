@@ -744,6 +744,7 @@ repEventShiftCount:0,
 palletRepairUntilHour:0,
 palletRepairWorkerId:null,
 staffReductionUntilHour:0,
+employeeEventCursor:0,
 shipmentHoldUntilHour:0,
   batterySystem:{
  room:false,
@@ -978,6 +979,16 @@ merged.warehouse.capacity=warehouseCapacities[merged.warehouse.level];
 
  merged.internUntilDay=Number(data.internUntilDay)||0;
  merged.employees=Array.isArray(data.employees)?data.employees:base.employees;
+ merged.employeeEventCursor=Math.max(
+ 0,
+ Math.floor(Number(data.employeeEventCursor)||0)
+);
+
+if(merged.employees.length){
+ merged.employeeEventCursor%=merged.employees.length;
+}else{
+ merged.employeeEventCursor=0;
+}
  merged.fleet=Array.isArray(data.fleet)?data.fleet:base.fleet;
  merged.contracts=Array.isArray(data.contracts)?data.contracts:[];
  merged.offers=Array.isArray(data.offers)?data.offers:[];
@@ -1230,6 +1241,30 @@ function money(n){return num(n)+" zł"}
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function pickEmployeeForEvent(candidates=S.employees){
+ if(!Array.isArray(candidates)||!candidates.length)return null;
+ if(!S.employees.length)return null;
+
+ const start=
+  Math.max(0,Math.floor(Number(S.employeeEventCursor)||0))%
+  S.employees.length;
+
+ for(let offset=0;offset<S.employees.length;offset++){
+  const index=(start+offset)%S.employees.length;
+  const candidate=S.employees[index];
+
+  const match=candidates.find(
+   e=>Number(e.id)===Number(candidate.id)
+  );
+
+  if(match){
+   S.employeeEventCursor=(index+1)%S.employees.length;
+   return match;
+  }
+ }
+
+ return null;
+}
 function randomEmployeeName(employees=[]){
  const usedNames=new Set(employees.map(e=>e.name));
 

@@ -1009,6 +1009,10 @@ merged.warehouse.capacity=warehouseCapacities[merged.warehouse.level];
   v.hours??=0;
   v.broken??=false;
   v.rented??=false;
+  v.accidentUntilHour=Math.max(
+   0,
+   Number(v.accidentUntilHour)||0
+  );
 v.batteryCharge=clamp(Number(v.batteryCharge??100),0,100);
 v.batteryChargingUntilHour=Math.max(
  0,
@@ -1346,7 +1350,8 @@ function forklifts(){
   !v.broken&&
   v.condition>0&&
   !forkliftInRoutineService(v)&&
-  !(Number(v.batteryChargingUntilHour||0)>S.gameHour)
+  !(Number(v.batteryChargingUntilHour||0)>S.gameHour)&&
+  !(Number(v.accidentUntilHour||0)>S.gameHour)
  );
 }
 function maxLoad(){return forklifts().reduce((m,v)=>Math.max(m,MODELS[v.model]?.load||0),0)}
@@ -4090,9 +4095,14 @@ const palletRepairActive=
  S.palletRepairWorkerId!==null&&
  S.gameHour<=Number(S.palletRepairUntilHour||0);
 
-let activeWorkers=palletRepairActive
- ?workers.filter(e=>e.id!==S.palletRepairWorkerId)
- :workers;
+const fatigueBreakActive=
+ S.fatigueBreakWorkerId!==null&&
+ S.gameHour<=Number(S.fatigueBreakUntilHour||0);
+
+let activeWorkers=workers.filter(e=>
+  !(palletRepairActive&&e.id===S.palletRepairWorkerId)&&
+  !(fatigueBreakActive&&e.id===S.fatigueBreakWorkerId)
+ );
 
 if(
  palletRepairActive&&
@@ -4100,6 +4110,14 @@ if(
 ){
  S.palletRepairUntilHour=0;
  S.palletRepairWorkerId=null;
+}
+
+if(
+ fatigueBreakActive&&
+ S.gameHour>=Number(S.fatigueBreakUntilHour||0)
+){
+ S.fatigueBreakUntilHour=0;
+ S.fatigueBreakWorkerId=null;
 }
 
 if(

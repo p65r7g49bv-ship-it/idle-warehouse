@@ -790,6 +790,11 @@ function migrate(data){
    Math.max(0,Math.floor(Number(merged.day)||1)-1)
   );
  }
+
+ while(isNonWorkingDate(merged.calendarDate)){
+  merged.calendarDate=getNextWorkingDate(merged.calendarDate);
+ }
+
  merged.tutorial=data.tutorial
  ?{
    status:data.tutorial.status||"done",
@@ -3988,10 +3993,6 @@ function tickFrame(now){
 
 function hourlyTick(){
  if(S.rescue.bankrupt)return;
-
- if(isNonWorkingDate(getGameDate())){
-  S.calendarDate=getNextWorkingDate(getGameDate());
- }
 
  S.gameHour++;
  S.dayHours++;

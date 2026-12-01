@@ -54,8 +54,11 @@ p{line-height:1.45}
 }
 .stat strong{
  display:block;
- font-size:18px;
+ font-size:21px;
+ line-height:1.25;
+ margin:7px 0;
  overflow-wrap:anywhere;
+ color:#f1f5fa;
 }
 .calendar{
  background:var(--panel);
@@ -449,11 +452,56 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </header>
 
 <section class="overview">
- <div class="stats">
-  <div class="stat">
-   <span>Kapitał firmy</span>
+ 
+<div class="stats">
+ <div class="stat">
+  <div>
+   <div class="stat-head">
+    <span class="stat-label">Kapitał firmy</span>
+    <span class="stat-icon">💰</span>
+   </div>
    <strong id="moneyStat">0 zł</strong>
   </div>
+  <div class="stat-note" id="moneyNote">Wynik działalności: 0 zł</div>
+ </div>
+
+ <div class="stat">
+  <div>
+   <div class="stat-head">
+    <span class="stat-label">Reputacja</span>
+    <span class="stat-icon">🏆</span>
+   </div>
+   <strong><span id="repStat">0</span> / 100 pkt</strong>
+   <div class="stat-progress">
+    <div class="stat-progress-fill" id="repProgress"></div>
+   </div>
+  </div>
+  <div class="stat-note">Pozycja firmy na rynku</div>
+ </div>
+
+ <div class="stat">
+  <div>
+   <div class="stat-head">
+    <span class="stat-label">Najbliższa opłata</span>
+    <span class="stat-icon">🧾</span>
+   </div>
+   <strong id="monthlyCostStat">0 zł</strong>
+  </div>
+  <div class="stat-note">Prognozowane koszty miesięczne</div>
+ </div>
+
+ <div class="stat">
+  <div>
+   <div class="stat-head">
+    <span class="stat-label">Dzień działalności</span>
+    <span class="stat-icon">📅</span>
+   </div>
+   <strong id="dayStat">1</strong>
+  </div>
+  <div class="stat-note" id="dayNote">Dzień operacyjny</div>
+ </div>
+</div>
+
   <div class="stat">
    <span>Reputacja</span>
    <strong id="repStat">0</strong>
@@ -1546,6 +1594,18 @@ function updateTop(){
  document.getElementById("monthlyCostStat").textContent=
   money(monthlyCosts());
  document.getElementById("dayStat").textContent=S.day;
+ const financialResult=
+ (Number(S.finances.income)||0)-
+ (Number(S.finances.cost)||0);
+
+document.getElementById("moneyNote").textContent=
+ "Wynik działalności: "+money(financialResult);
+
+document.getElementById("repProgress").style.width=
+ clamp(Number(S.rep)||0,0,100)+"%";
+
+document.getElementById("dayNote").textContent=
+ getGameDate().split("-").reverse().join(".");
 
  renderCalendar();
 

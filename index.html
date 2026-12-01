@@ -3458,7 +3458,35 @@ function hireEmployee(){
  saveGame();
  render();
 }
+function dismissEmployee(id){
+ const employee=S.employees.find(
+  e=>Number(e.id)===Number(id)
+ );
 
+ if(!employee)return;
+
+ if(!confirm(
+  "Czy na pewno chcesz zwolnić pracownika "+employee.name+"?"
+ ))return;
+
+ S.employees=S.employees.filter(
+  e=>Number(e.id)!==Number(id)
+ );
+
+ // Korekta pozycji rotacji zdarzeń
+ if(S.employees.length){
+  S.employeeEventCursor=
+   Math.max(0,Number(S.employeeEventCursor)||0)%
+   S.employees.length;
+ }else{
+  S.employeeEventCursor=0;
+ }
+
+ log(employee.name+" został zwolniony z firmy.");
+
+ saveGame();
+ render();
+}
 function trainEmployee(id,type){
  const e=S.employees.find(x=>x.id===id);if(!e)return;
  const cost=type==="basic"?1800:3200;

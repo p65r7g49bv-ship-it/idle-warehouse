@@ -4637,7 +4637,8 @@ function checkRandomEvent(){
  S.pendingEvent=pick(events);
 
  if(S.pendingEvent.title==="Prośba o podwyżkę"){
-  const employee=pick(S.employees);
+ const employee=pickEmployeeForEvent();
+if(!employee)return;
   S.pendingEvent.employeeId=employee.id;
   S.pendingEvent.description=
    employee.name+
@@ -4645,10 +4646,11 @@ function checkRandomEvent(){
    "Czy przyznasz mu dodatkowe 500 zł miesięcznie?";
  }
  if(S.pendingEvent.title==="Konflikt między pracownikami"){
-  const employees=[...S.employees];
-  const first=pick(employees);
-  const remaining=employees.filter(e=>e.id!==first.id);
-  const second=pick(remaining);
+  const first=pickEmployeeForEvent();
+  const remaining=S.employees.filter(e=>e.id!==first?.id);
+  const second=pickEmployeeForEvent(remaining);
+
+if(!first||!second)return;
 
   S.pendingEvent.employeeIds=[first.id,second.id];
 
@@ -4659,7 +4661,8 @@ function checkRandomEvent(){
  }
   if(S.pendingEvent.title==="Zmęczenie pracownika"){
   const workingEmployees=employeesForShift(getShift());
-  const employee=pick(workingEmployees);
+  const employee=pickEmployeeForEvent(workingEmployees);
+  if(!employee)return;
 
   S.pendingEvent.employeeId=employee.id;
   S.pendingEvent.description=
@@ -4702,7 +4705,7 @@ function resolveEvent(index){
   // 1. USZKODZONA PALETA
 
   case "replace_pallet":{
-   const worker=pick(S.employees);
+   const worker=pickEmployeeForEvent();
 
    if(worker){
     S.palletRepairWorkerId=worker.id;
@@ -4923,7 +4926,7 @@ function resolveEvent(index){
   // 8. NIEPRAWIDŁOWY STAN MAGAZYNOWY
 
   case "inventory_check":{
-   const worker=pick(S.employees);
+   const worker=pickEmployeeForEvent();
 
    if(worker){
     S.palletRepairWorkerId=worker.id;
@@ -4968,7 +4971,7 @@ function resolveEvent(index){
    const cost=Math.floor(Math.random()*4001)+1000;
    S.money-=cost;
 
-   const worker=pick(S.employees);
+   const worker=pickEmployeeForEvent();
 
    if(worker){
     S.palletRepairWorkerId=worker.id;

@@ -620,6 +620,9 @@ function changeReputation(amount,reason=""){
 }
 
 function migrate(data){
+ const base=fresh();
+ const merged={...base,...data};
+
  const savedCalendarDate=data.calendarDate;
 
  if(

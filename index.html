@@ -1622,7 +1622,7 @@ const tutorialSteps=[
  {
   tab:"finance",
   title:"5. Finanse",
-  text:"W finansach kontrolujesz przychody, wydatki i historię rozliczeń. Pamiętaj, że co 30 dni z kapitału pobierane są miesięczne koszty utrzymania przedsiębiorstwa."
+  text:"W finansach kontrolujesz przychody, wydatki i historię rozliczeń. Pamiętaj, że na początku każdego nowego miesiąca kalendarzowego z kapitału pobierane są miesięczne koszty utrzymania oraz należny podatek."
  },
  {
   tab:"development",
@@ -2774,7 +2774,7 @@ function financeView(){
  <p>Kary: ${money(f.penalties)}</p>
  <p>Podatki zapłacone: ${money(f.tax)}</p>
  <p>Podatek podstawowy: 8% przychodów.</p>
- <p>Termin pobrania podatku: co 30 dni.</p>
+ <p>Termin pobrania podatku: na początku nowego miesiąca kalendarzowego.</p>
  <p>Przychód objęty podatkiem w tym miesiącu: ${money(S.taxCycleRevenue)}</p>
  <p>Szacowany podatek po rabacie: <b class="price">${money(estimatedTax)}</b></p>
  </div>
@@ -2803,7 +2803,7 @@ function financeView(){
  ${rows.map(([label,value])=>`<tr><td>${label}</td><td>${money(value)}</td></tr>`).join("")}
  <tr class="finance-total"><td>ŁĄCZNE KOSZTY UTRZYMANIA</td><td class="price">${money(c.total)}</td></tr>
  </tbody></table>
- <p class="small">Koszty utrzymania pobierane są automatycznie co 30 dni. Podatek jest naliczany osobno od przychodów i pomniejszany dzięki automatyzacji.</p>
+ <p class="small">Koszty utrzymania oraz podatek rozliczane są automatycznie na początku nowego miesiąca kalendarzowego. Podatek jest naliczany osobno od przychodów i pomniejszany dzięki automatyzacji.</p>
  </div>
 
  <h3 style="margin-top:20px">Historia rozliczeń</h3>

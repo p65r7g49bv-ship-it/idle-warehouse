@@ -5133,6 +5133,73 @@ function resolveEvent(index){
    }
    break;
   }
+     case "fatigue_break":{
+   const employee=S.employees.find(
+    e=>Number(e.id)===Number(S.pendingEvent.employeeId)
+   );
+
+   if(employee){
+    S.fatigueBreakWorkerId=employee.id;
+    S.fatigueBreakUntilHour=S.gameHour+1;
+
+    log(
+     employee.name+
+     " otrzymał godzinę przerwy. W tym czasie nie będzie realizował transportów."
+    );
+   }else{
+    log("Nie udało się odnaleźć pracownika. Nie przyznano przerwy.");
+   }
+   break;
+  }
+
+  case "ignore_fatigue":{
+   const employee=S.employees.find(
+    e=>Number(e.id)===Number(S.pendingEvent.employeeId)
+   );
+
+   if(employee){
+    log(
+     "Zignorowano zgłoszenie zmęczenia pracownika "+
+     employee.name+". Operator kontynuuje pracę."
+    );
+   }
+
+   if(Math.random()<0.20){
+    const vehicle=pick(S.fleet);
+
+    S.money-=10000;
+    S.finances.penalties=
+     (Number(S.finances.penalties)||0)+10000;
+
+    changeReputation(
+     -5,
+     "Potrącenie osoby postronnej przez wózek widłowy."
+    );
+
+    if(vehicle){
+     vehicle.accidentUntilHour=S.gameHour+2;
+
+     log(
+      "Wypadek! Wózek "+
+      MODELS[vehicle.model].name+
+      " potrącił osobę postronną. Firma otrzymała karę 10 000 zł, "+
+      "a pojazd został wyłączony z pracy na 2 godziny."
+     );
+    }else{
+     log(
+      "Wypadek! Doszło do potrącenia osoby postronnej. "+
+      "Firma otrzymała karę 10 000 zł. Brak wózków w magazynie — "+
+      "nie ma pojazdu do czasowego wyłączenia."
+     );
+    }
+   }else{
+    log(
+     "Mimo zignorowania zgłoszenia nie doszło do wypadku. "+
+     "Operator kontynuuje pracę."
+    );
+   }
+   break;
+  }
   default:
    log("Nie rozpoznano decyzji w zdarzeniu. Zdarzenie zamknięto.");
  }

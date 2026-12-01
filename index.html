@@ -2457,6 +2457,10 @@ function staffView(){
    <button onclick="promoteEmployee(${e.id})" ${promotionReady?"":"disabled"}>Awans</button>
    <div class="action-requirement">${promotionText}</div>
   </div>
+    <div class="action-group">
+   <button onclick="dismissEmployee(${e.id})" style="border-color:var(--red)">Zwolnij pracownika</button>
+   <div class="action-requirement">Usuń pracownika z zespołu i zakończ wypłatę wynagrodzenia</div>
+  </div>
  </div></div>`;
  }).join("")}</div>`;
 }

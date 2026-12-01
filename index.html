@@ -5059,19 +5059,24 @@ function resolveEvent(index){
    }
    break;
   }
-  case "separate_conflict":{
+   case "separate_conflict":{
    const ids=S.pendingEvent.employeeIds||[];
-   const absent=Math.random()<0.5
-    ?ids[0]
-    :ids[1];
 
-   const employee=S.employees.find(e=>e.id===absent);
+   if(Math.random()<0.5){
+    const absentId=Math.random()<0.5?ids[0]:ids[1];
+    const employee=S.employees.find(e=>e.id===absentId);
 
-   if(employee){
-    employee.absentOnDay=S.day+1;
+    if(employee){
+     employee.absentOnDay=S.day+1;
+     log(
+      "Rozdzielono skonfliktowanych pracowników. "+
+      employee.name+" nie stawi się w następnym dniu roboczym."
+     );
+    }
+   }else{
     log(
-     "Rozdzielono skonfliktowanych pracowników. "+
-     employee.name+" nie stawi się w następnym dniu roboczym."
+     "Rozdzielono pracowników. Obaj zgodzili się wrócić do obowiązków "+
+     "i stawią się w następnym dniu roboczym."
     );
    }
    break;

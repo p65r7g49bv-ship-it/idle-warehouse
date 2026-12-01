@@ -1469,10 +1469,12 @@ function employeeShiftDistribution(){
   .slice(0,index)
   .reduce((sum,count)=>sum+count,0);
 
- return S.employees.slice(
-  start,
-  start+(distribution[index]||0)
- );
+ return S.employees
+  .slice(
+   start,
+   start+(distribution[index]||0)
+  )
+  .filter(e=>Number(e.absentOnDay||0)!==Number(S.day));
 }
 
 function employeeShiftProductivity(shift){

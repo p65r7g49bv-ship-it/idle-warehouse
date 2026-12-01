@@ -2574,6 +2574,7 @@ function buyBatteryRoom(){
 }
 
 
+
 function addBatteryPack(){
  const cost=10000;
  const capacity=S.batterySystem.roomUpgraded?20:10;
@@ -2583,8 +2584,8 @@ function addBatteryPack(){
   return;
  }
 
- if(S.fleet.length+S.batteryBank.length+2>capacity){
-  alert("Brak miejsca na kolejne dwa akumulatory. Rozbuduj akumulatorownię.");
+ if(S.batteryBank.length+2>capacity){
+  alert("Brak miejsca na kolejne dwa akumulatory zapasowe. Rozbuduj akumulatorownię.");
   return;
  }
 
@@ -2604,10 +2605,12 @@ function addBatteryPack(){
   });
  }
 
- log("Zakupiono dwa dodatkowe akumulatory do akumulatorowni.");
+ log("Zakupiono dwa dodatkowe akumulatory zapasowe do akumulatorowni.");
+
  saveGame();
  render();
 }
+
 
 function upgradeBatteryRoom(){
  const cost=40000;

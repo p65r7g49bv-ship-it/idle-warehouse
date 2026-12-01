@@ -3664,11 +3664,6 @@ function acceptContract(id){
    return;
   }
 
-  if(S.money+o.advance<0){
-   alert("Nie można przyjąć tego kontraktu.");
-   return;
-  }
-
   const totalValue=Number(o.totalValue)||required*1000;
   const advance=Math.round(totalValue*.20);
 
@@ -3725,11 +3720,6 @@ render();
 
  if(o.storage>S.warehouse.capacity*2){
   alert("Magazyn ma zbyt małą pojemność.");
-  return;
- }
-
- if(S.money+o.advance<0){
-  alert("Nie można przyjąć tego kontraktu.");
   return;
  }
 

@@ -1414,10 +1414,14 @@ function employeePalletRate(e){
  }
 
  const experienceBonus=Number(e.hours)>=500?10:0;
+ const productivityPenalty=
+  Math.max(0,Number(e.productivityPenalty)||0);
 
- return (base+experienceBonus)/10;
+ return Math.max(
+  0,
+  (base+experienceBonus)/10-productivityPenalty
+ );
 }
-
 function employeeProductivityPercent(e){
  return employeePalletRate(e)*10;
 }

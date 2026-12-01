@@ -4559,7 +4559,16 @@ function checkRandomEvent(){
    ]
   });
  }
-
+ if(S.employees.length>=2){
+  events.push({
+   title:"Konflikt między pracownikami",
+   description:"Dwóch pracowników weszło w ostry konflikt. Sytuacja zaczyna wpływać na atmosferę w magazynie. Kierownik musi zareagować.",
+   choices:[
+    {label:"Rozdziel pracowników",action:"separate_conflict"},
+    {label:"Nie ingeruj",action:"ignore_conflict"}
+   ]
+  });
+ }
  S.pendingEvent=pick(events);
 
  if(S.pendingEvent.title==="Prośba o podwyżkę"){

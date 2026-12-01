@@ -1121,6 +1121,15 @@ function isNonWorkingDate(dateString){
  return isWeekendDate(dateString)||
   getPolishHolidayName(dateString)!==null;
 }
+function getNextWorkingDate(dateString){
+ let nextDate=addCalendarDays(dateString,1);
+
+ while(isNonWorkingDate(nextDate)){
+  nextDate=addCalendarDays(nextDate,1);
+ }
+
+ return nextDate;
+}
 function money(n){return num(n)+" zł"}
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}

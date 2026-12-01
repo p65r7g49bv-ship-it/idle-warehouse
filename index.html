@@ -152,7 +152,19 @@ nav{display:flex;gap:7px;overflow-x:auto;padding:8px 0 13px;margin-bottom:12px}
 nav button{white-space:nowrap}
 nav button.active{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{min-width:0}
+.card{
+ min-width:0;
+ padding:14px;
+ background:linear-gradient(145deg,#202e40,#192433);
+ border:1px solid #34465b;
+ border-radius:11px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+ transition:border-color .2s,background .2s;
+}
+
+.card:hover{
+ border-color:#52677f;
+}
 .card p{margin:7px 0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}

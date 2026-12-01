@@ -3784,7 +3784,12 @@ transportContracts.forEach(contract=>{
    c.shippedPallets=total;
    c.receivedPallets=total;
       const rackWear=
+   const plannedRackWear=
     total*0.5*(1-rackWearReduction());
+
+   const rackWear=Math.random()<rackWearChance()
+    ?plannedRackWear
+    :0;
 
    const previousRackCondition=S.rackSystem.condition;
 
@@ -3795,9 +3800,11 @@ transportContracts.forEach(contract=>{
    );
 
    log(
-    "Ukończenie kontraktu zużyło regały o "+
-    num(rackWear)+" punktów procentowych. "+
-    "Aktualny stan: "+num(S.rackSystem.condition)+"%."
+    rackWear>0
+     ?"Ukończenie kontraktu zużyło regały o "+
+      num(rackWear)+" punktów procentowych. "+
+      "Aktualny stan: "+num(S.rackSystem.condition)+"%."
+     :"Ukończenie kontraktu nie spowodowało zużycia regałów."
    );
    c.done=true;
 
@@ -3866,8 +3873,12 @@ S.rackSystem.forkliftWorkHours+=usable.length;
  if(completedRackWorkBlocks>0){
   S.rackSystem.forkliftWorkHours-=completedRackWorkBlocks*8;
 
-  const rackWear=
+  const plannedRackWear=
    completedRackWorkBlocks*2*(1-rackWearReduction());
+
+  const rackWear=Math.random()<rackWearChance()
+   ?plannedRackWear
+   :0;
 
   const previousRackCondition=S.rackSystem.condition;
 
@@ -3878,9 +3889,11 @@ S.rackSystem.forkliftWorkHours+=usable.length;
   );
 
   log(
-   "Zużycie regałów wynikające z pracy wózków: "+
-   num(rackWear)+"%. Aktualny stan: "+
-   num(S.rackSystem.condition)+"%."
+   rackWear>0
+    ?"Praca wózków spowodowała zużycie regałów o "+
+     num(rackWear)+" punktów procentowych. Aktualny stan: "+
+     num(S.rackSystem.condition)+"%."
+    :"Regały uniknęły zużycia podczas pracy wózków."
   );
  }
 
@@ -4314,7 +4327,12 @@ function resolveEvent(index){
   }
 
   case "ignore_rack":{
-   const rackWear=10*(1-rackWearReduction());
+   const plannedRackWear=10*(1-rackWearReduction());
+
+   const rackWear=Math.random()<rackWearChance()
+    ?plannedRackWear
+    :0;
+
    const previousCondition=S.rackSystem.condition;
 
    S.rackSystem.condition=clamp(
@@ -4323,11 +4341,18 @@ function resolveEvent(index){
     100
    );
 
-   log(
-    "Zignorowano uszkodzenie regału. Stan regałów "+
-    "spadł o "+num(rackWear)+" punktów procentowych. "+
-    "Aktualny stan: "+num(S.rackSystem.condition)+"%."
-   );
+   if(rackWear>0){
+    log(
+     "Zignorowano uszkodzenie regału. Stan regałów "+
+     "spadł o "+num(rackWear)+" punktów procentowych. "+
+     "Aktualny stan: "+num(S.rackSystem.condition)+"%."
+    );
+   }else{
+    log(
+     "Zignorowano uszkodzenie regału, ale tym razem "+
+     "nie doszło do degradacji."
+    );
+   }
 
    if(Math.random()<0.50){
     applyReputationEvent(

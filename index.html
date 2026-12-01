@@ -4988,7 +4988,45 @@ function resolveEvent(index){
    );
    break;
   }
+  case "approve_raise":{
+   const employee=S.employees.find(
+    e=>Number(e.id)===Number(S.pendingEvent.employeeId)
+   );
 
+   if(employee){
+    employee.salary=(Number(employee.salary)||0)+500;
+
+    log(
+     employee.name+
+     " otrzymał podwyżkę. Jego miesięczne wynagrodzenie wzrosło o 500 zł."
+    );
+   }else{
+    log("Nie udało się odnaleźć pracownika, który poprosił o podwyżkę.");
+   }
+   break;
+  }
+
+  case "deny_raise":{
+   const employee=S.employees.find(
+    e=>Number(e.id)===Number(S.pendingEvent.employeeId)
+   );
+
+   if(employee){
+    const penalty=2+Math.floor(Math.random()*3);
+
+    employee.productivityPenalty=
+     (Number(employee.productivityPenalty)||0)+penalty;
+
+    log(
+     employee.name+
+     " nie otrzymał podwyżki. W ramach protestu jego wydajność spadła o "+
+     penalty+" palety na godzinę."
+    );
+   }else{
+    log("Nie udało się odnaleźć pracownika, który poprosił o podwyżkę.");
+   }
+   break;
+  }
   default:
    log("Nie rozpoznano decyzji w zdarzeniu. Zdarzenie zamknięto.");
  }

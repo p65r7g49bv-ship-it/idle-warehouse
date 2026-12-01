@@ -4526,6 +4526,16 @@ function checkRandomEvent(){
     {label:"Odrzuć reklamację",action:"reject_complaint"}
    ]
   }
+
+  {
+   title:"Przeciek z dachu",
+   description:"Pracownicy zgłaszają przeciek z dachu. Woda zaczyna dostawać się do strefy składowania. Trzeba szybko podjąć decyzję.",
+   choices:[
+    {label:"Wezwij ekipę naprawczą — 8 000 zł",action:"repair_roof"},
+    {label:"Zignoruj przeciek",action:"ignore_roof"}
+   ]
+  }
+
  ];
 
  S.pendingEvent=pick(events);
@@ -4899,6 +4909,61 @@ function resolveEvent(index){
    changeReputation(
     -penalty,
     "Odrzucono reklamację klienta. Utrata reputacji: "+penalty+" pkt."
+   );
+   break;
+  }
+
+  case "repair_roof":{
+   const cost=8000;
+
+   S.money-=cost;
+   S.finances.cost+=cost;
+
+   log(
+    "Wezwano ekipę naprawczą. Przeciek z dachu został usunięty. "+
+    "Koszt naprawy: "+money(cost)+"."
+   );
+   break;
+  }
+
+  case "ignore_roof":{
+   let storedPallets=0;
+
+   S.contracts.forEach(c=>{
+    if(c.type==="storage"||c.done||c.failed)return;
+
+    storedPallets+=Math.max(
+     0,
+     (Number(c.receivedPallets)||0)-
+     (Number(c.shippedPallets)||0)
+    );
+   });
+
+   const damaged=Math.ceil(storedPallets*0.10);
+   let remainingDamage=damaged;
+
+   S.contracts.forEach(c=>{
+    if(remainingDamage<=0)return;
+    if(c.type==="storage"||c.done||c.failed)return;
+
+    const received=Number(c.receivedPallets)||0;
+    const shipped=Number(c.shippedPallets)||0;
+    const available=Math.max(0,received-shipped);
+    const loss=Math.min(available,remainingDamage);
+
+    c.receivedPallets=received-loss;
+    remainingDamage-=loss;
+   });
+
+   log(
+    "Zignorowano przeciek z dachu. Uszkodzeniu uległo "+
+    damaged+" palet z "+storedPallets+
+    " składowanych w magazynie."
+   );
+
+   changeReputation(
+    -5,
+    "Uszkodzenie towaru przez przeciek z dachu."
    );
    break;
   }

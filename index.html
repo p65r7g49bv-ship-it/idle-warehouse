@@ -4277,32 +4277,16 @@ function resolveEvent(index){
    break;
   }
 
+ 
   // 7. USZKODZONY REGAŁ
 
-  
-  // 7. USZKODZONY REGAŁ
-
+ 
   case "repair_rack":{
    const level=Math.max(1,Number(S.warehouse.level)||1);
    const cost=level*5000;
 
-   const rackWear=10*(1-rackWearReduction());
-   const previousCondition=S.rackSystem.condition;
-
-   S.rackSystem.condition=clamp(
-    previousCondition-rackWear,
-    0,
-    100
-   );
-
    S.money-=cost;
    S.finances.cost+=cost;
-
-   S.rackSystem.condition=clamp(
-    S.rackSystem.condition+rackWear,
-    0,
-    100
-   );
 
    log(
     "Wezwano ekipę techniczną. Uszkodzenie regału "+

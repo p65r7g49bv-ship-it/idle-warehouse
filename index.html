@@ -4538,7 +4538,30 @@ function checkRandomEvent(){
 
  ];
 
+ ];
+
+ if(S.employees.length){
+  events.push({
+   title:"Prośba o podwyżkę",
+   description:"Jeden z pracowników uważa, że jego wynagrodzenie jest zbyt niskie. Zwraca się do kierownika z prośbą o podwyżkę.",
+   choices:[
+    {label:"Przyznaj podwyżkę +500 zł miesięcznie",action:"approve_raise"},
+    {label:"Odmów podwyżki",action:"deny_raise"}
+   ]
+  });
+ }
+
  S.pendingEvent=pick(events);
+
+ if(S.pendingEvent.title==="Prośba o podwyżkę"){
+  const employee=pick(S.employees);
+  S.pendingEvent.employeeId=employee.id;
+  S.pendingEvent.description=
+   employee.name+
+   " zwraca się do kierownika z prośbą o podwyżkę. "+
+   "Czy przyznasz mu dodatkowe 500 zł miesięcznie?";
+ }
+
  saveGame();
  updateEventArea();
 }

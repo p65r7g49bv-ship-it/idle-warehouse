@@ -1950,9 +1950,11 @@ const occupancyPercent=effectiveCapacity>0
  ?Math.min(100,occupied/effectiveCapacity*100)
  :0;
 
- return `<h2>🏬 Magazyn</h2>
+return `<h2>🏬 Magazyn</h2>
 
- <div class="grid">
+ <div class="warehouse-layout">
+  <div class="warehouse-main">
+   <div class="grid">
   <div class="card">
    <img class="hero-image" src="${IMG.WAREHOUSE}" onerror="this.style.display='none'">
    <h3>Infrastruktura</h3>
@@ -1963,8 +1965,9 @@ const occupancyPercent=effectiveCapacity>0
    <p>Możliwości magazynu wpływają na wielkość dostępnych kontraktów.</p>
    <p>Następny poziom: <b>${upgrade?upgrade.capacity+" miejsc paletowych":"Maksymalny poziom osiągnięty"}</b></p>
    <button onclick="upgradeWarehouse()" ${!upgrade||S.money<cost?"disabled":""}>
-   ${upgrade?"Rozbuduj magazyn · "+money(cost):"Osiągnięto maksymalny poziom"}
+    ${upgrade?"Rozbuduj magazyn · "+money(cost):"Osiągnięto maksymalny poziom"}
    </button>
+  </div>
 
   <div class="card">
    <h3>📦 Aktualne wykorzystanie magazynu</h3>
@@ -2050,9 +2053,11 @@ const occupancyPercent=effectiveCapacity>0
  Zatrudnij awaryjny serwis · 80 000 zł
 </button>
   </div>
- </div>
+   </div>
+  </div>
 
- <h3 style="margin-top:18px">Zaplecze socjalne i techniczne</h3>
+  <div class="warehouse-side">
+ <h3 style="margin-top:0">Zaplecze socjalne i techniczne</h3>
  <p class="muted">Obiekty zapewniają dodatkowe korzyści operatorom wózków. Bonusy doświadczenia sumują się z bonusami ze szkoleń.</p>
 
  <div class="grid">
@@ -2067,6 +2072,8 @@ const occupancyPercent=effectiveCapacity>0
   <h3>Łączny bonus doświadczenia operatorów</h3>
   <p>Zaplecze i rozwój szkoleń zapewniają obecnie: <b class="good">+${employeeExperienceBonusText()}%</b> do szansy zdobycia punktu doświadczenia podczas pracy.</p>
   <p class="small">Bonusy z obiektów oraz poziomów badań „Szkolenia” sumują się.</p>
+ </div>
+ </div>
  </div>`;
 }
 

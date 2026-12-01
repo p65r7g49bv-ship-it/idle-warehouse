@@ -61,6 +61,12 @@ p{line-height:1.45}
  overflow-wrap:anywhere;
  color:#f1f5fa;
 }
+ .stat strong span{
+ display:inline;
+ font-size:inherit;
+ color:inherit;
+ margin:0;
+}
 .calendar{
  background:var(--panel);
  border:1px solid var(--line);
@@ -469,7 +475,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
    </div>
    <strong id="moneyStat">0 zł</strong>
   </div>
-  <div class="stat-note" id="moneyNote">Wynik działalności: 0 zł</div>
  </div>
 
  <div class="stat">
@@ -1587,12 +1592,6 @@ function updateTop(){
  document.getElementById("monthlyCostStat").textContent=
   money(monthlyCosts());
  document.getElementById("dayStat").textContent=S.day;
- const financialResult=
- (Number(S.finances.income)||0)-
- (Number(S.finances.cost)||0);
-
-document.getElementById("moneyNote").textContent=
- "Wynik działalności: "+money(financialResult);
 
 document.getElementById("repProgress").style.width=
  clamp(Number(S.rep)||0,0,100)+"%";

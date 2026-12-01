@@ -465,6 +465,7 @@ const FUNNY=[
  "Jeden z pracowników kończy 70 lat. W ramach nagrody wręczono mu czekoladkę Merci… jedną.",
  "Kierownik odkrył, że drukarka etykiet działa najlepiej po groźnym spojrzeniu.",
  "Ktoś nazwał regał imieniem swojego szefa. Nikt nie chce wyjaśnić dlaczego.",
+ "Na teren zakładu dostał się... nagi pracownik. Przeskoczył płot i ominął portiernie a następnie poszedł wyznać miłość swojej koleżance. Niestety został odrzucony i zabrany przez policję. Takie rzeczy tylko u nas.",
  "W stołówce zabrakło kawy. Wydajność zespołu stała się tematem pilnego zebrania.",
  "Pracownik zgłosił, że paleta jest krzywo. Paleta nie złożyła wyjaśnień.",
  "Dział logistyki rozważa wprowadzenie osobnego stanowiska do pilnowania taśmy klejącej.",
@@ -526,6 +527,13 @@ shipmentHoldUntilHour:0,
 },
 batteryBank:[],
 batteryNextId:1,
+ rackSystem:{
+ condition:100,
+ level:0,
+ repairCooldownShifts:0,
+ forkliftWorkHours:0,
+ amTraining:false
+},
   warehouse:{
  level:1,
  capacity:30,
@@ -663,6 +671,34 @@ merged.shipmentHoldUntilHour=Math.max(
  Math.floor(Number(merged.shipmentHoldUntilHour)||0)
 );
  merged.warehouse={...base.warehouse,...(data.warehouse||{})};
+ merged.rackSystem={
+ ...base.rackSystem,
+ ...(data.rackSystem||{})
+};
+
+merged.rackSystem.condition=clamp(
+ Number(merged.rackSystem.condition??100),
+ 0,
+ 100
+);
+
+merged.rackSystem.level=clamp(
+ Math.floor(Number(merged.rackSystem.level)||0),
+ 0,
+  3
+);
+
+merged.rackSystem.repairCooldownShifts=Math.max(
+ 0,
+ Math.floor(Number(merged.rackSystem.repairCooldownShifts)||0)
+);
+
+merged.rackSystem.forkliftWorkHours=Math.max(
+ 0,
+ Number(merged.rackSystem.forkliftWorkHours)||0
+);
+
+merged.rackSystem.amTraining=!!merged.rackSystem.amTraining;
  merged.batterySystem={
  ...base.batterySystem,
  ...(data.batterySystem||{})

@@ -4579,7 +4579,19 @@ function checkRandomEvent(){
    " zwraca się do kierownika z prośbą o podwyżkę. "+
    "Czy przyznasz mu dodatkowe 500 zł miesięcznie?";
  }
+ if(S.pendingEvent.title==="Konflikt między pracownikami"){
+  const employees=[...S.employees];
+  const first=pick(employees);
+  const remaining=employees.filter(e=>e.id!==first.id);
+  const second=pick(remaining);
 
+  S.pendingEvent.employeeIds=[first.id,second.id];
+
+  S.pendingEvent.description=
+   first.name+" i "+second.name+
+   " weszli w ostry konflikt. Sytuacja zaczyna wpływać na atmosferę w magazynie. "+
+   "Czy rozdzielisz pracowników?";
+ }
  saveGame();
  updateEventArea();
 }

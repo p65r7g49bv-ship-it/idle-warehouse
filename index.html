@@ -5060,6 +5060,53 @@ function resolveEvent(index){
    break;
   }
   default:
+     case "separate_conflict":{
+   const ids=S.pendingEvent.employeeIds||[];
+   const absent=Math.random()<0.5
+    ?ids[0]
+    :ids[1];
+
+   const employee=S.employees.find(e=>e.id===absent);
+
+   if(employee){
+    employee.absentOnDay=S.day+1;
+    log(
+     "Rozdzielono skonfliktowanych pracowników. "+
+     employee.name+" nie stawi się w następnym dniu roboczym."
+    );
+   }
+   break;
+  }
+
+  case "ignore_conflict":{
+   const ids=S.pendingEvent.employeeIds||[];
+   const absent=Math.random()<0.7;
+   const quitting=Math.random()<0.2;
+
+   if(absent){
+    ids.forEach(id=>{
+     const employee=S.employees.find(e=>e.id===id);
+     if(employee)employee.absentOnDay=S.day+1;
+    });
+
+    log(
+     "Konflikt eskalował. Obaj pracownicy nie stawią się "+
+     "w następnym dniu roboczym."
+    );
+   }else{
+    log("Pracownicy pozostali na stanowiskach, ale konflikt nie został rozwiązany.");
+   }
+
+   if(quitting){
+    const employee=S.employees.find(e=>ids.includes(e.id));
+
+    if(employee){
+     S.employees=S.employees.filter(e=>e.id!==employee.id);
+     log(employee.name+" złożył wypowiedzenie i odszedł z firmy.");
+    }
+   }
+   break;
+  }
    log("Nie rozpoznano decyzji w zdarzeniu. Zdarzenie zamknięto.");
  }
 

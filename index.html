@@ -3958,7 +3958,11 @@ S.rackSystem.forkliftWorkHours+=usable.length;
   }
   const fleetPenalty=Math.floor(S.fleet.length/5)*5;
 
-  const deterioration=(10*S.shiftCount)+fleetPenalty;
+  const plannedDeterioration=(10*S.shiftCount)+fleetPenalty;
+
+  const deterioration=Math.random()<0.60
+   ?plannedDeterioration
+   :0;
 
   const cleaningBonus=S.warehouse.cleaningCompany?20:0;
   const employeeBonus=S.upgrades.warehouseCare>=2?20:0;
@@ -3976,11 +3980,14 @@ S.rackSystem.forkliftWorkHours+=usable.length;
   log(
    "Zakończono zmianę. Stan magazynu: "+
    num(previousCondition)+"%. Zużycie: "+
-   deterioration+"%. Poprawa dzięki utrzymaniu: "+
+   deterioration+"%. "+
+   (deterioration>0
+    ?"Wystąpiła degradacja obiektu."
+    :"Losowanie: obiekt uniknął degradacji.")+
+   " Poprawa dzięki utrzymaniu: "+
    totalImprovement+"%. Aktualny stan: "+
    num(S.warehouse.condition)+"%."
   );
-
   checkReputationEventAfterShift();
  }
 

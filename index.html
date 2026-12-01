@@ -4945,12 +4945,47 @@ function checkReputationEventAfterShift(){
 function endDay(){
  S.dayHours=0;
  S.day++;
- S.calendarDate=getNextWorkingDate(getGameDate());
+
+ const previousDate=getGameDate();
+
+ S.calendarDate=getNextWorkingDate(previousDate);
+
+ const monthChanged=
+  previousDate.slice(0,7)!==S.calendarDate.slice(0,7);
 
  S.funny.month=Math.floor((S.day-1)/30)+1;
  S.funny.count=0;
 
-if(S.day-S.lastMaintenanceChargeDay>=30){
+if(monthChanged){
+ settleMonth();
+
+ const automationLevel=S.upgrades.automation||1;
+ let taxDiscount=0;
+
+ if(automationLevel>=2)taxDiscount+=0.03;
+ if(automationLevel>=3)taxDiscount+=0.05;
+ if(automationLevel>=4)taxDiscount+=0.08;
+
+ const grossTax=Math.round(S.taxCycleRevenue*TAX_RATE);
+ const tax=Math.round(grossTax*(1-taxDiscount));
+
+ S.money-=tax;
+ S.finances.tax+=tax;
+
+ log(
+  "Pobrano podatek za zakończony miesiąc: "+money(tax)+
+  ". Przychód podatkowy: "+money(S.taxCycleRevenue)+
+  ". Obniżka z automatyzacji: "+Math.round(taxDiscount*100)+"%."
+ );
+
+ S.taxCycleRevenue=0;
+
+ if(S.upgrades.marketing>=3){
+  changeReputation(5,"Miesięczna kampania marketingowa firmy.");
+ }
+
+ if(S.money<0)financialRescue();
+}
  settleMonth();
  S.lastMaintenanceChargeDay=S.day;
 }

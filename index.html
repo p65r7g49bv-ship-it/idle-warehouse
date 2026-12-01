@@ -1018,14 +1018,16 @@ function occupiedPallets(){
 }
 
 function effectiveWarehouseCapacity(){
- const condition=clamp(Number(S.warehouse.condition)||0,0,100);
+ const rackCondition=clamp(
+  Number(S.rackSystem.condition)||0,
+  0,
+  100
+ );
 
- let capacityFactor;
+ let capacityFactor=1;
 
- if(condition<=30){
-  capacityFactor=condition/60;
- }else{
-  capacityFactor=0.5+((condition-30)/140);
+ if(rackCondition<=50){
+  capacityFactor=rackCondition>0?0.5:0;
  }
 
  return Math.floor(S.warehouse.capacity*capacityFactor);
@@ -1549,7 +1551,55 @@ const occupancyPercent=effectiveCapacity>0
     Zajętość uwzględnia przyjęte palety, które nie zostały jeszcze wywiezione.
    </p>
   </div>
+  <div class="card">
+   <h3>🏗️ Stan magazynu — regały</h3>
+   <p>Stan techniczny regałów:
+    <b class="${S.rackSystem.condition<=30?"bad":S.rackSystem.condition<=50?"price":"good"}">
+     ${num(S.rackSystem.condition)}%
+    </b>
+   </p>
 
+   <div class="progress">
+    <div style="
+     width:${S.rackSystem.condition}%;
+     background:${S.rackSystem.condition<=30?"var(--red)":S.rackSystem.condition<=50?"var(--gold)":"var(--green)"}
+    "></div>
+   </div>
+
+   <p>Modernizacja:
+    <b>Poziom ${S.rackSystem.level}/3</b>
+   </p>
+
+   <p>Dostępna pojemność:
+    <b>${num(effectiveWarehouseCapacity())} / ${num(S.warehouse.capacity)}</b>
+   </p>
+
+   <p class="small">
+    ${S.rackSystem.condition===0
+     ?"Stan krytyczny! Przyjmowanie nowych palet jest niemożliwe."
+     :S.rackSystem.condition<=50
+      ?"Stan regałów ogranicza dostępną pojemność magazynu o połowę."
+      :"Stan regałów pozwala wykorzystywać pełną pojemność magazynu."}
+   </p>
+
+   <hr>
+
+   <h4>🔧 Naprawa specjalistyczna</h4>
+   <p>Profesjonalna ekipa techniczna odnawia stan regałów o 30 punktów procentowych.</p>
+   <p>Koszt: <b class="price">10 000 zł</b></p>
+   <p>Status:
+    <b class="${S.rackSystem.repairCooldownShifts>0?"bad":"good"}">
+     ${S.rackSystem.repairCooldownShifts>0
+      ?"Dostępna za "+S.rackSystem.repairCooldownShifts+" zmian"
+      :"Naprawa dostępna"}
+    </b>
+   </p>
+
+   <button onclick="repairRacks()"
+    ${S.money<10000||S.rackSystem.condition>=100||S.rackSystem.repairCooldownShifts>0?"disabled":""}>
+    Zleć naprawę · 10 000 zł
+   </button>
+  </div>
   <div class="card">
    <h3>Utrzymanie obiektu</h3>
    <p>Stan techniczny: ${num(w.condition)}%</p>
@@ -3289,7 +3339,42 @@ function repairWarehouse(){
  saveGame();
  render();
 }
+function repairRacks(){
+ const cost=10000;
+ const racks=S.rackSystem;
 
+ if(racks.repairCooldownShifts>0){
+  alert("Naprawa specjalistyczna będzie dostępna za "+racks.repairCooldownShifts+" zmian.");
+  return;
+ }
+
+ if(racks.condition>=100){
+  alert("Regały są już w idealnym stanie.");
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków. Naprawa kosztuje 10 000 zł.");
+  return;
+ }
+
+ const previous=racks.condition;
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+
+ racks.condition=clamp(previous+30,0,100);
+ racks.repairCooldownShifts=6;
+
+ log(
+  "Przeprowadzono specjalistyczną naprawę regałów. "+
+  "Stan wzrósł z "+num(previous)+"% do "+
+  num(racks.condition)+"%. Koszt: 10 000 zł."
+ );
+
+ saveGame();
+ render();
+}
 function buildFacility(key,cost){
  if(S.warehouse[key]||S.money<cost)return;
  S.money-=cost;S.finances.cost+=cost;S.warehouse[key]=true;
@@ -3689,6 +3774,9 @@ if(operatorCount>0){
 }
 
   if(S.dayHours%8===0){
+     if(S.rackSystem.repairCooldownShifts>0){
+   S.rackSystem.repairCooldownShifts--;
+  }
   const fleetPenalty=Math.floor(S.fleet.length/5)*5;
 
   const deterioration=(10*S.shiftCount)+fleetPenalty;

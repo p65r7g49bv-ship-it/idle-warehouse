@@ -3976,8 +3976,13 @@ function tickFrame(now){
 
 function hourlyTick(){
  if(S.rescue.bankrupt)return;
-S.gameHour++;
-S.dayHours++;
+
+ if(isNonWorkingDate(getGameDate())){
+  S.calendarDate=getNextWorkingDate(getGameDate());
+ }
+
+ S.gameHour++;
+ S.dayHours++;
 
 updateBatteryCharging();
 

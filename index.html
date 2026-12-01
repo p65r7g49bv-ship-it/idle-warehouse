@@ -2539,9 +2539,9 @@ function rentForklift(model){
  render();
 }
 
+
 function buyBatteryRoom(){
  const cost=80000;
- const capacity=10;
  const initialBatteries=2;
 
  if(S.batterySystem.room){
@@ -2551,11 +2551,6 @@ function buyBatteryRoom(){
 
  if(S.money<cost){
   alert("Za mało środków na budowę akumulatorowni.");
-  return;
- }
-
- if(S.fleet.length+initialBatteries>capacity){
-  alert("Obecna flota jest zbyt duża. Akumulatorownia o pojemności 10 baterii nie pomieści dwóch akumulatorów zapasowych.");
   return;
  }
 
@@ -2573,9 +2568,11 @@ function buyBatteryRoom(){
  }
 
  log("Wybudowano akumulatorownię. Do dyspozycji są dwa naładowane akumulatory zapasowe.");
+
  saveGame();
  render();
 }
+
 
 function addBatteryPack(){
  const cost=10000;

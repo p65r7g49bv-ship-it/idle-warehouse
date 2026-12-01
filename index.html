@@ -4569,6 +4569,18 @@ function checkRandomEvent(){
    ]
   });
  }
+  const workingEmployees=employeesForShift(getShift());
+
+ if(workingEmployees.length){
+  events.push({
+   title:"Zmęczenie pracownika",
+   description:"Jeden z operatorów zgłasza przemęczenie. Dalsza praca w takim stanie może doprowadzić do niebezpiecznej sytuacji.",
+   choices:[
+    {label:"Zarządź godzinę przerwy",action:"fatigue_break"},
+    {label:"Zignoruj problem",action:"ignore_fatigue"}
+   ]
+  });
+ }
  S.pendingEvent=pick(events);
 
  if(S.pendingEvent.title==="Prośba o podwyżkę"){
@@ -4591,6 +4603,16 @@ function checkRandomEvent(){
    first.name+" i "+second.name+
    " weszli w ostry konflikt. Sytuacja zaczyna wpływać na atmosferę w magazynie. "+
    "Czy rozdzielisz pracowników?";
+ }
+  if(S.pendingEvent.title==="Zmęczenie pracownika"){
+  const workingEmployees=employeesForShift(getShift());
+  const employee=pick(workingEmployees);
+
+  S.pendingEvent.employeeId=employee.id;
+  S.pendingEvent.description=
+   employee.name+
+   " zgłasza przemęczenie. Dalsza praca w takim stanie może doprowadzić do wypadku. "+
+   "Czy zarządzisz godzinę przerwy?";
  }
  saveGame();
  updateEventArea();

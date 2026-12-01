@@ -4279,21 +4279,54 @@ function resolveEvent(index){
 
   // 7. USZKODZONY REGAŁ
 
+  
+  // 7. USZKODZONY REGAŁ
+
   case "repair_rack":{
    const level=Math.max(1,Number(S.warehouse.level)||1);
    const cost=level*5000;
 
+   const rackWear=10*(1-rackWearReduction());
+   const previousCondition=S.rackSystem.condition;
+
+   S.rackSystem.condition=clamp(
+    previousCondition-rackWear,
+    0,
+    100
+   );
+
    S.money-=cost;
+   S.finances.cost+=cost;
+
+   S.rackSystem.condition=clamp(
+    S.rackSystem.condition+rackWear,
+    0,
+    100
+   );
 
    log(
-    "Wezwano ekipę techniczną. Uszkodzony regał został natychmiast naprawiony. "+
-    "Poziom magazynu: "+level+". Koszt naprawy: "+money(cost)+"."
+    "Wezwano ekipę techniczną. Uszkodzenie regału "+
+    "zostało naprawione. Koszt: "+money(cost)+
+    ". Stan regałów: "+num(S.rackSystem.condition)+"%."
    );
    break;
   }
 
-  case "ignore_rack":
-   log("Zdecydowano się zignorować uszkodzenie regału.");
+  case "ignore_rack":{
+   const rackWear=10*(1-rackWearReduction());
+   const previousCondition=S.rackSystem.condition;
+
+   S.rackSystem.condition=clamp(
+    previousCondition-rackWear,
+    0,
+    100
+   );
+
+   log(
+    "Zignorowano uszkodzenie regału. Stan regałów "+
+    "spadł o "+num(rackWear)+" punktów procentowych. "+
+    "Aktualny stan: "+num(S.rackSystem.condition)+"%."
+   );
 
    if(Math.random()<0.50){
     applyReputationEvent(
@@ -4305,6 +4338,8 @@ function resolveEvent(index){
     log("Uszkodzenie regału nie doprowadziło tym razem do dodatkowych problemów.");
    }
    break;
+  }
+
 
   // 8. NIEPRAWIDŁOWY STAN MAGAZYNOWY
 

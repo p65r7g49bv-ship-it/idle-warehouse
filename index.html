@@ -1027,12 +1027,13 @@ v.batteryChargingUntilHour=Math.max(
    49
   );
  });
- merged.employees.forEach(e=>{
+  merged.employees.forEach(e=>{
   e.hours??=0;
   e.productivityPenalty=Math.max(
    0,
    Number(e.productivityPenalty)||0
   );
+  e.absentOnDay??=0;
   e.skill??=0;
   e.promotionLevel??=0;
   e.trainedBasic??=false;

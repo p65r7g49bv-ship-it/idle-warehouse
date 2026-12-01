@@ -3798,13 +3798,13 @@ transportContracts.forEach(contract=>{
     100
    );
 
-   log(
-    rackWear>0
-     ?"Ukończenie kontraktu zużyło regały o "+
-      num(rackWear)+" punktów procentowych. "+
-      "Aktualny stan: "+num(S.rackSystem.condition)+"%."
-     :"Ukończenie kontraktu nie spowodowało zużycia regałów."
-   );
+    if(rackWear>0){
+    log(
+     "Ukończenie kontraktu zużyło regały o "+
+     num(rackWear)+" punktów procentowych. "+
+     "Aktualny stan: "+num(S.rackSystem.condition)+"%."
+    );
+   }
    c.done=true;
 
    let reputationReward=c.rep||0;
@@ -3887,13 +3887,13 @@ S.rackSystem.forkliftWorkHours+=usable.length;
    100
   );
 
-  log(
-   rackWear>0
-    ?"Praca wózków spowodowała zużycie regałów o "+
-     num(rackWear)+" punktów procentowych. Aktualny stan: "+
-     num(S.rackSystem.condition)+"%."
-    :"Regały uniknęły zużycia podczas pracy wózków."
-  );
+  if(rackWear>0){
+   log(
+    "Praca wózków spowodowała zużycie regałów o "+
+    num(rackWear)+" punktów procentowych. Aktualny stan: "+
+    num(S.rackSystem.condition)+"%."
+   );
+  }
  }
 
  const income=Math.round(output*45*operatorCount);
@@ -4347,10 +4347,6 @@ function resolveEvent(index){
      "Aktualny stan: "+num(S.rackSystem.condition)+"%."
     );
    }else{
-    log(
-     "Zignorowano uszkodzenie regału, ale tym razem "+
-     "nie doszło do degradacji."
-    );
    }
 
    if(Math.random()<0.50){

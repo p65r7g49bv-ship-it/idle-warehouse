@@ -1036,7 +1036,15 @@ function effectiveWarehouseCapacity(){
 function freePalletPlaces(){
  return Math.max(0,effectiveWarehouseCapacity()-occupiedPallets());
 }
+function rackWearReduction(){
+ const level=clamp(
+  Math.floor(Number(S.rackSystem.level)||0),
+  0,
+  3
+ );
 
+ return [0,0.05,0.15,0.25][level];
+}
 function staffedForklifts(){
  return Math.min(S.employees.length,forklifts().length);
 }
@@ -3664,6 +3672,22 @@ transportContracts.forEach(contract=>{
   if(c.shippedPallets>=total&&!c.done){
    c.shippedPallets=total;
    c.receivedPallets=total;
+      const rackWear=
+    total*0.5*(1-rackWearReduction());
+
+   const previousRackCondition=S.rackSystem.condition;
+
+   S.rackSystem.condition=clamp(
+    previousRackCondition-rackWear,
+    0,
+    100
+   );
+
+   log(
+    "Ukończenie kontraktu zużyło regały o "+
+    num(rackWear)+" punktów procentowych. "+
+    "Aktualny stan: "+num(S.rackSystem.condition)+"%."
+   );
    c.done=true;
 
    let reputationReward=c.rep||0;
@@ -3721,6 +3745,34 @@ const warehouseFactor=S.warehouse.condition/100;
 const output=base*efficiency*warehouseFactor;
 
 if(operatorCount>0){
+
+ S.rackSystem.forkliftWorkHours+=operatorCount;
+
+ const completedRackWorkBlocks=Math.floor(
+  S.rackSystem.forkliftWorkHours/8
+ );
+
+ if(completedRackWorkBlocks>0){
+  S.rackSystem.forkliftWorkHours-=completedRackWorkBlocks*8;
+
+  const rackWear=
+   completedRackWorkBlocks*2*(1-rackWearReduction());
+
+  const previousRackCondition=S.rackSystem.condition;
+
+  S.rackSystem.condition=clamp(
+   previousRackCondition-rackWear,
+   0,
+   100
+  );
+
+  log(
+   "Zużycie regałów wynikające z pracy wózków: "+
+   num(rackWear)+"%. Aktualny stan: "+
+   num(S.rackSystem.condition)+"%."
+  );
+ }
+
  const income=Math.round(output*45*operatorCount);
  S.money+=income;
  S.finances.income+=income;
@@ -3774,6 +3826,31 @@ if(operatorCount>0){
 }
 
   if(S.dayHours%8===0){
+     const completedShift=Math.max(
+   1,
+   Math.min(S.shiftCount,Math.ceil(S.dayHours/8))
+  );
+
+  if(S.rackSystem.amTraining){
+   const assignedWorkers=employeesForShift(completedShift).length;
+   const improvement=assignedWorkers*3;
+   const previousRackCondition=S.rackSystem.condition;
+
+   S.rackSystem.condition=clamp(
+    previousRackCondition+improvement,
+    0,
+    100
+   );
+
+   if(improvement>0){
+    log(
+     "Szkolenie AM regałów: pracownicy zakończonej zmiany "+
+     "poprawili stan regałów o "+improvement+
+     " punktów procentowych. Aktualny stan: "+
+     num(S.rackSystem.condition)+"%."
+    );
+   }
+  }
      if(S.rackSystem.repairCooldownShifts>0){
    S.rackSystem.repairCooldownShifts--;
   }

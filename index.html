@@ -4927,7 +4927,7 @@ function checkReputationEventAfterShift(){
 function endDay(){
  S.dayHours=0;
  S.day++;
- S.calendarDate=addCalendarDays(getGameDate(),1);
+ S.calendarDate=getNextWorkingDate(getGameDate());
 
  S.funny.month=Math.floor((S.day-1)/30)+1;
  S.funny.count=0;

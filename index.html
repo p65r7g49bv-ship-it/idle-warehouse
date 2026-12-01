@@ -3746,7 +3746,7 @@ const output=base*efficiency*warehouseFactor;
 
 if(operatorCount>0){
 
- S.rackSystem.forkliftWorkHours+=operatorCount;
+S.rackSystem.forkliftWorkHours+=usable.length;
 
  const completedRackWorkBlocks=Math.floor(
   S.rackSystem.forkliftWorkHours/8

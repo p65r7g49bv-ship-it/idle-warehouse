@@ -2684,7 +2684,7 @@ function developmentView(){
    ],
    costs:{2:350000,3:1000000}
   },
-  {
+   {
    key:"maintenance",
    title:"Utrzymanie floty",
    levels:[
@@ -2693,6 +2693,31 @@ function developmentView(){
     "Naprawy floty kosztują 50% mniej dzięki serwisowi na miejscu."
    ],
    costs:{2:300000,3:1000000}
+  },
+  {
+   key:"staffManagement",
+   title:"Zarządzanie kadrą",
+   levels:[
+    "Limit: maksymalnie 5 operatorów wózków.",
+    "Limit: maksymalnie 10 operatorów wózków.",
+    "Limit: maksymalnie 15 operatorów wózków.",
+    "Limit: maksymalnie 25 operatorów wózków.",
+    "Limit: maksymalnie 35 operatorów wózków.",
+    "Limit: maksymalnie 45 operatorów wózków.",
+    "Limit: maksymalnie 65 operatorów wózków.",
+    "Limit: maksymalnie 85 operatorów wózków.",
+    "Limit: maksymalnie 100 operatorów wózków."
+   ],
+   costs:{
+    2:50000,
+    3:65000,
+    4:70000,
+    5:80000,
+    6:85000,
+    7:100000,
+    8:110000,
+    9:150000
+   }
   }
  ];
 
@@ -2806,8 +2831,11 @@ function developmentView(){
  <div class="grid" style="margin-top:12px">
  ${items.map(item=>{
   const level=S.upgrades[item.key];
-  const maxLevel=item.levels.length;
+  const maxLevel=item.key==="staffManagement"
+   ?(S.warehouse.level>=6?9:S.warehouse.level)
+   :item.levels.length;
   const nextLevel=level+1;
+  const currentLimit=[0,5,10,15,25,35,45,65,85,100][level]||0;
   const cost=item.costs[nextLevel];
   const currentDescription=item.levels[level-1];
 
@@ -2816,7 +2844,9 @@ function developmentView(){
    <p>Poziom: <b>${level}/${maxLevel}</b></p>
    <p class="good">${currentDescription}</p>
    ${level>=maxLevel
-    ?'<p class="good">Osiągnięto maksymalny poziom rozwoju.</p><button disabled>Rozwój zakończony</button>'
+    ?(item.key==="staffManagement"&&maxLevel<9
+      ?'<p class="muted">Aby rozwijać badanie dalej, rozbuduj magazyn do poziomu '+(maxLevel+1)+'.</p><button disabled>Wymagana rozbudowa magazynu</button>'
+      :'<p class="good">Osiągnięto maksymalny poziom rozwoju.</p><button disabled>Rozwój zakończony</button>')
     :`<p>Następny poziom: <b>${item.levels[nextLevel-1]}</b></p>
       <p class="price">Koszt: ${money(cost)}</p>
       <button onclick="upgradeResearch('${item.key}')" ${S.money<cost?"disabled":""}>Rozwijaj</button>`

@@ -3500,12 +3500,13 @@ function hireEmployee(){
   }
  }
 
- S.money-=cost;
- S.finances.cost+=cost;
  if(employeeCount()>=employeeLimit()){
   alert(employeeLimitMessage());
   return;
  }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
  const name=randomEmployeeName(S.employees);
 
  S.employees.push({

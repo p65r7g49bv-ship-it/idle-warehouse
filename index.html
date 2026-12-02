@@ -1636,17 +1636,31 @@ function updateChat(){
 
   const forkliftHTML=i===1?`
    <div class="chat-forklift-lane">
-    <div class="chat-forklift">
-     <svg viewBox="0 0 48 24" xmlns="http://www.w3.org/2000/svg">
-      <rect x="5" y="9" width="23" height="9" rx="2" fill="#e0a52e"/>
-      <rect x="11" y="3" width="12" height="8" rx="2" fill="#e0a52e"/>
-      <rect x="14" y="5" width="7" height="5" rx="1" fill="#26364a"/>
-      <path d="M10 3V1H25V18" fill="none" stroke="#b8c5d2" stroke-width="1.5"/>
-      <path d="M26 2V20M26 19H46" stroke="#b8c5d2" stroke-width="1.8" fill="none"/>
-      <circle cx="10" cy="19" r="3" fill="#202832" stroke="#9ba8b5" stroke-width="1"/>
-      <circle cx="25" cy="19" r="3" fill="#202832" stroke="#9ba8b5" stroke-width="1"/>
-      <circle cx="10" cy="19" r="1" fill="#aab5bf"/>
-      <circle cx="25" cy="19" r="1" fill="#aab5bf"/>
+    <div class="chat-forklift" id="chatForklift">
+     <svg viewBox="0 0 64 36" xmlns="http://www.w3.org/2000/svg">
+      <!-- Korpus -->
+      <rect x="5" y="13" width="25" height="13" rx="3" fill="#e0a52e"/>
+      <rect x="11" y="5" width="14" height="12" rx="2" fill="#e0a52e"/>
+      <rect x="14" y="7" width="8" height="8" rx="1" fill="#26364a"/>
+      <path d="M9 5V2H29V26" fill="none" stroke="#b8c5d2" stroke-width="2"/>
+      <path d="M29 3V31M29 29H61" stroke="#b8c5d2" stroke-width="2" fill="none"/>
+      <!-- Koła -->
+      <circle cx="10" cy="27" r="4" fill="#202832" stroke="#9ba8b5" stroke-width="1"/>
+      <circle cx="25" cy="27" r="4" fill="#202832" stroke="#9ba8b5" stroke-width="1"/>
+      <circle cx="10" cy="27" r="1.5" fill="#aab5bf"/>
+      <circle cx="25" cy="27" r="1.5" fill="#aab5bf"/>
+      <!-- Paleta -->
+      <g class="forklift-pallet" style="display:none">
+       <rect x="35" y="20" width="23" height="4" rx="1" fill="#a97842"/>
+       <path d="M39 24V27M53 24V27M35 27H58" stroke="#80552e" stroke-width="2"/>
+      </g>
+      <!-- Pudełka -->
+      <g class="forklift-boxes" style="display:none">
+       <rect x="37" y="10" width="9" height="10" rx="1" fill="#bd8950"/>
+       <rect x="47" y="10" width="9" height="10" rx="1" fill="#d3a365"/>
+       <rect x="42" y="0" width="10" height="10" rx="1" fill="#c99558"/>
+       <path d="M41 10V20M51 0V10" stroke="#8d6338" stroke-width="1"/>
+      </g>
      </svg>
     </div>
    </div>`:"";

@@ -329,6 +329,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  background:#342b1d;
  border-color:#80602b;
 }
+ .chat-message.contract-success{
+ background:#203d30;
+ border-color:#398c60;
+}
+
+.chat-message.contract-failure{
+ background:#492626;
+ border-color:#a74747;
+}
+
+.chat-message.funny-message{
+ background:#443719;
+ border-color:#b18a32;
+}
 .chat-message .chat-meta{
  display:block;
  font-size:10px;
@@ -1569,12 +1583,25 @@ function updateChat(){
  }
 
  area.innerHTML=messages.map((l,i)=>{
-  const funny=l.text.includes("💬");
+ const funny=l.text.includes("💬");
+ const success=
+  l.text.includes("Zakończono kontrakt")||
+  l.text.includes("Zakończono wynajem magazynu");
+ const failure=
+  l.text.includes("NIEPOWODZENIE KONTRAKTU");
+
+ const messageClass=funny
+  ?"funny-message"
+  :failure
+   ?"contract-failure"
+   :success
+    ?"contract-success"
+    :"";
   const eventTime=l.hour===undefined
    ?"--:--"
    :formatTime(l.hour);
 
-  return `<div class="chat-message ${funny?"funny-message":""}">
+  return `<div class="chat-message ${messageClass}">
    <span class="chat-meta">
     ${funny?"💬 Wiadomość zespołu":"📋 Dziennik"} · Dzień ${l.day} · ${eventTime}
    </span>

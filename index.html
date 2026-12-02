@@ -4285,10 +4285,12 @@ function financialRescue(){
  }else if(S.rescue.used===1){
   S.rescue.used=2;S.rescue.bankDebt=0;S.rescue.bankDeadline=0;
   S.money+=Math.abs(S.money)+10000;log("Wujek z USA uratował firmę po raz ostatni. Dług został pokryty.");
- }else{
-  S.rescue.bankrupt=true;log("Firma ogłosiła bankructwo.");
-  alert("BANKRUCTWO. Działalność przedsiębiorstwa została zakończona.");
- }
+}else{
+  S.rescue.bankrupt=true;
+  log("Firma ogłosiła bankructwo.");
+  saveGame();
+  render();
+}
 }
 function repayDebt(){
  const debt=S.rescue.bankDebt;if(debt<=0)return;

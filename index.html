@@ -4012,6 +4012,16 @@ function upgradeResearch(key){
   marketing:{2:350000,3:1000000},
   maintenance:{2:300000,3:1000000},
   warehouseCare:{2:50000},
+    staffManagement:{
+   2:50000,
+   3:65000,
+   4:70000,
+   5:80000,
+   6:85000,
+   7:100000,
+   8:110000,
+   9:150000
+  },
  };
 
  const maxLevels={
@@ -4020,14 +4030,26 @@ function upgradeResearch(key){
   training:3,
   marketing:3,
   maintenance:3,
-  warehouseCare:2
+  warehouseCare:2,
+  staffManagement:9
  };
 
  if(!Object.prototype.hasOwnProperty.call(maxLevels,key))return;
 
  const currentLevel=S.upgrades[key];
  const nextLevel=currentLevel+1;
+ if(key==="staffManagement"){
+  const maxAllowed=S.warehouse.level>=6?9:S.warehouse.level;
 
+  if(nextLevel>maxAllowed){
+   alert(
+    "Aby rozwinąć Zarządzanie kadrą do poziomu "+nextLevel+
+    ", musisz najpierw rozbudować magazyn do poziomu "+
+    (nextLevel<=6?nextLevel:6)+"."
+   );
+   return;
+  }
+ }
  if(nextLevel>maxLevels[key]){
   alert("Ten obszar osiągnął maksymalny poziom.");
   return;
@@ -4054,7 +4076,8 @@ function upgradeResearch(key){
   training:"Szkolenia",
   marketing:"Marketing",
   maintenance:"Utrzymanie floty",
-  warehouseCare:"Utrzymanie obiektu – TPM / 5S"
+  warehouseCare:"Utrzymanie obiektu – TPM / 5S",
+  staffManagement:"Zarządzanie kadrą"
  };
 
  log("Rozwinięto obszar: "+names[key]+" do poziomu "+nextLevel+".");

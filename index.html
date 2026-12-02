@@ -4409,7 +4409,7 @@ transportContracts.forEach(contract=>{
    c.shippedPallets=total;
    c.receivedPallets=total;
    const plannedRackWear=
-    total*0.5*(1-rackWearReduction());
+    total*0.1*(1-rackWearReduction());
 
    const rackWear=Math.random()<rackWearChance()
     ?plannedRackWear

@@ -4498,7 +4498,7 @@ S.rackSystem.forkliftWorkHours+=usable.length;
   S.rackSystem.forkliftWorkHours-=completedRackWorkBlocks*8;
 
   const plannedRackWear=
-   completedRackWorkBlocks*2*(1-rackWearReduction());
+   completedRackWorkBlocks*1*(1-rackWearReduction());
 
   const rackWear=Math.random()<rackWearChance()
    ?plannedRackWear

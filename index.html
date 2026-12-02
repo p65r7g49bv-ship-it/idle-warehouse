@@ -1596,6 +1596,13 @@ function updateChat(){
 
  const messages=S.logs.slice(0,12);
 
+ const signature=JSON.stringify(
+  messages.map(l=>[l.day,l.hour,l.text])
+ );
+
+ if(area.dataset.chatSignature===signature)return;
+ area.dataset.chatSignature=signature;
+
  if(!messages.length){
   area.innerHTML='<div class="chat-empty">Oczekiwanie na wiadomości z magazynu...</div>';
   return;

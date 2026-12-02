@@ -778,7 +778,8 @@ upgrades:{
  training:1,
  marketing:1,
  maintenance:1,
- warehouseCare:1
+ warehouseCare:1,
+ staffManagement:1
 },
   employees:[{id:1,name:randomEmployeeName(),role:"Magazynier",salary:3800,hours:180,skill:0,udt:true,promotionLevel:0,trainedBasic:false,trainedAdvanced:false}],
  fleet:[{
@@ -1007,10 +1008,10 @@ if(merged.employees.length){
  merged.upgrades.planning=clamp(Number(merged.upgrades.planning)||1,1,3);
  merged.upgrades.training=clamp(Number(merged.upgrades.training)||1,1,3);
  merged.upgrades.marketing=clamp(Number(merged.upgrades.marketing)||1,1,3);
- merged.upgrades.warehouseCare=clamp(
- Number(merged.upgrades.warehouseCare)||1,
+ merged.upgrades.staffManagement=clamp(
+ Math.floor(Number(merged.upgrades.staffManagement)||1),
  1,
-  2
+  9
 );
 
  merged.fleet.forEach(v=>{

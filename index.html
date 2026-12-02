@@ -1834,7 +1834,21 @@ const tutorialSteps=[
 function renderTutorial(){
  const layer=document.getElementById("tutorialLayer");
  if(!layer)return;
-
+ if(S.rescue.bankrupt){
+  layer.innerHTML=`
+   <div class="tutorial-screen">
+    <div class="tutorial-panel">
+     <h2>⚠ BANKRUCTWO</h2>
+     <p>Twoje przedsiębiorstwo zakończyło działalność.</p>
+     <p>Kapitał firmy nie pozwala na dalsze prowadzenie operacji, a wszystkie możliwości ratunkowe zostały wykorzystane.</p>
+     <p><strong>To koniec tej rozgrywki.</strong></p>
+     <div class="actions">
+      <button onclick="restartGame()">Rozpocznij nową grę</button>
+     </div>
+    </div>
+   </div>`;
+  return;
+ }
  document.querySelectorAll(".tutorial-target").forEach(el=>{
   el.classList.remove("tutorial-target");
  });

@@ -1316,7 +1316,6 @@ function updateBatteryCharging(){
   ){
    b.charge=100;
    b.chargingUntilHour=0;
-   log("Akumulator zapasowy został naładowany i jest gotowy do wymiany.");
   }
  });
 
@@ -1327,7 +1326,6 @@ function updateBatteryCharging(){
   ){
    v.batteryCharge=100;
    v.batteryChargingUntilHour=0;
-   log("Akumulator wózka "+MODELS[v.model].name+" został naładowany do 100%. Wózek jest ponownie dostępny.");
   }
  });
 }
@@ -1359,12 +1357,6 @@ function consumeForkliftBattery(v){
 
    v.batteryCharge=100;
    v.batteryChargingUntilHour=0;
-
-   log(
-    "Automatyczna wymiana akumulatora wózka "+
-    MODELS[v.model].name+
-    ". Rozładowany akumulator trafił do ładowania."
-   );
 
    return;
   }
@@ -4570,12 +4562,6 @@ S.rackSystem.forkliftWorkHours+=usable.length;
     S.money-=serviceCost;
     S.finances.cost+=serviceCost;
 
-    log(
-     "Wózek "+MODELS[v.model].name+
-     " osiągnął 50 godzin pracy. Zewnętrzny serwis rozpoczął rutynowy przegląd. "+
-     "Stan techniczny przywrócono do 100%. Koszt: "+
-     money(serviceCost)+". Wózek będzie niedostępny przez 4 godziny."
-    );
    }
   }
  });

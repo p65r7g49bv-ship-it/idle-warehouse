@@ -1438,14 +1438,14 @@ function rackWearReduction(){
 
  return [0,0.05,0.15,0.25][level];
 }
- function rackWearChance(){
+function rackWearChance(){
  const fleetCount=S.fleet.length;
 
- if(fleetCount>=40)return 0.80;
- if(fleetCount>=21)return 0.60;
- if(fleetCount>=5)return 0.50;
+ if(fleetCount>=40)return 0.40;
+ if(fleetCount>=21)return 0.30;
+ if(fleetCount>=5)return 0.25;
 
- return 0.30;
+ return 0.15;
 }
 function staffedForklifts(){
  return Math.min(S.employees.length,forklifts().length);

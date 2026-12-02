@@ -3740,7 +3740,9 @@ function makeRegularOffer(tier){
  const loads=availableContractLoads(tier);
  if(!loads.length)return null;
 
- const total=rand(tier.pallets[0],tier.pallets[1]);
+ const total=Math.max(1,Math.round(
+ rand(tier.pallets[0],tier.pallets[1])*.6
+));
  const days=rand(1,3);
  const load=pick(loads);
  const p=Math.max(2,Math.ceil(total/(days*8)));
@@ -3789,7 +3791,9 @@ function makeStorageRentalOffer(){
  const companyPool=COMPANIES.filter(c=>c[2]===tier.key);
  const company=companyPool.length?pick(companyPool):pick(COMPANIES);
 
- const pallets=rand(tier.pallets[0],tier.pallets[1]);
+ const pallets=Math.max(1,Math.round(
+ rand(tier.pallets[0],tier.pallets[1])*.6
+));
  const days=rand(tier.days[0],tier.days[1]);
  const totalValue=pallets*1000;
  const advance=Math.round(totalValue*.20);
@@ -3818,7 +3822,7 @@ function makeSpecialOffer(){
  if(maxLoad()<5000||S.warehouse.level<3)return null;
 
  const company=pick(COMPANIES.filter(c=>c[2]==="global"));
- const total=rand(100,240);
+ const total=Math.max(1,Math.round(rand(100,240)*.6));
  const payment=rand(200000,400000);
  const penalty=rand(300000,500000);
  const p=Math.max(2,Math.ceil(total/8));

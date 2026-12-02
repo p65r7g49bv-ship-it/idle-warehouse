@@ -5049,7 +5049,7 @@ function resolveEvent(index){
   }
 
   case "ignore_rack":{
-   const plannedRackWear=10*(1-rackWearReduction());
+   const plannedRackWear=5*(1-rackWearReduction());
 
    const rackWear=Math.random()<rackWearChance()
     ?plannedRackWear

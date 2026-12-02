@@ -361,7 +361,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 /* Losowy patrol wózka widłowego */
 .chat-forklift-lane{
  position:relative;
- height:60px;
+ height:90px;
  width:100%;
  overflow:hidden;
  flex-shrink:0;
@@ -374,11 +374,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  width:64px;
  height:36px;
  opacity:0;
- transition:
-  left 1.2s linear,
-  top 1.2s linear,
-  transform .25s ease,
-  opacity .25s ease;
+ transition:transform .2s ease, opacity .25s ease;
  will-change:left,top,transform;
 }
 
@@ -1679,6 +1675,154 @@ function updateChat(){
 
   return messageHTML+forkliftHTML;
  }).join("");
+
+ startChatForklift();
+}
+ // Losowy ruch wózka w dzienniku
+let chatForkliftStarted=false;
+
+const chatForkliftState={
+ x:0,
+ y:0,
+ direction:"right",
+ visible:false,
+ waitUntil:0,
+ lastTime:0,
+ turnAt:0,
+ speed:85,
+ cargo:"empty"
+};
+
+function forkliftRandom(min,max){
+ return Math.random()*(max-min)+min;
+}
+
+function forkliftSpawn(now,width,height){
+ const s=chatForkliftState;
+ const edge=Math.floor(Math.random()*4);
+
+ if(edge===0){
+  s.x=-45;
+  s.y=forkliftRandom(25,height-25);
+  s.direction="right";
+ }
+ else if(edge===1){
+  s.x=width+45;
+  s.y=forkliftRandom(25,height-25);
+  s.direction="left";
+ }
+ else if(edge===2){
+  s.x=forkliftRandom(70,width-70);
+  s.y=-45;
+  s.direction="down";
+ }
+ else{
+  s.x=forkliftRandom(70,width-70);
+  s.y=height+45;
+  s.direction="up";
+ }
+
+ const cargo=Math.floor(Math.random()*3);
+ s.cargo=cargo===0?"empty":cargo===1?"pallet":"boxes";
+
+ s.speed=forkliftRandom(65,115);
+ s.turnAt=now+forkliftRandom(350,850);
+ s.visible=true;
+}
+
+function startChatForklift(){
+ if(chatForkliftStarted)return;
+
+ chatForkliftStarted=true;
+ requestAnimationFrame(chatForkliftStep);
+}
+
+function chatForkliftStep(now){
+ const s=chatForkliftState;
+ const el=document.getElementById("chatForklift");
+ const lane=el?.parentElement;
+
+ if(!el||!lane){
+  s.lastTime=now;
+  requestAnimationFrame(chatForkliftStep);
+  return;
+ }
+
+ const width=lane.clientWidth;
+ const height=lane.clientHeight;
+
+ const dt=s.lastTime
+  ?Math.min((now-s.lastTime)/1000,0.05)
+  :0;
+
+ s.lastTime=now;
+
+ if(!s.visible){
+  el.style.opacity="0";
+  el.style.visibility="hidden";
+
+  if(now>=s.waitUntil){
+   forkliftSpawn(now,width,height);
+  }
+  else{
+   requestAnimationFrame(chatForkliftStep);
+   return;
+  }
+ }
+
+ // Losowe zakręty o 90 stopni
+ if(now>=s.turnAt){
+  if(s.direction==="right"||s.direction==="left"){
+   s.direction=Math.random()<0.5?"up":"down";
+  }
+  else{
+   s.direction=Math.random()<0.5?"left":"right";
+  }
+
+  s.turnAt=now+forkliftRandom(350,850);
+ }
+
+ const directions={
+  right:{x:1,y:0,angle:0},
+  left:{x:-1,y:0,angle:180},
+  down:{x:0,y:1,angle:90},
+  up:{x:0,y:-1,angle:-90}
+ };
+
+ const d=directions[s.direction];
+
+ s.x+=d.x*s.speed*dt;
+ s.y+=d.y*s.speed*dt;
+
+ // Wyjazd poza ekran — zniknięcie i przerwa
+ if(
+  s.x<-50||
+  s.x>width+50||
+  s.y<-50||
+  s.y>height+50
+ ){
+  s.visible=false;
+  s.waitUntil=now+forkliftRandom(900,2200);
+
+  el.style.opacity="0";
+  el.style.visibility="hidden";
+
+  requestAnimationFrame(chatForkliftStep);
+  return;
+ }
+
+ // Losowy ładunek
+ el.classList.toggle("has-pallet",s.cargo!=="empty");
+ el.classList.toggle("has-boxes",s.cargo==="boxes");
+
+ // Pozycja i kierunek
+ el.style.left=(s.x-32)+"px";
+ el.style.top=(s.y-18)+"px";
+ el.style.transform="rotate("+d.angle+"deg)";
+ el.style.visibility="visible";
+ el.style.opacity="1";
+
+ requestAnimationFrame(chatForkliftStep);
 }
 function askWarehouseName(){
  const name=prompt("Podaj nazwę swojego magazynu:");

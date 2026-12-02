@@ -4666,7 +4666,34 @@ function checkRandomEvent(){
    ]
   });
  }
- S.pendingEvent=pick(events);
+ const eventWeights={
+  "Uszkodzona paleta":25,
+  "Błędna etykieta":50,
+  "Awaria wózka":20,
+  "Uszkodzony regał":30,
+  "Awaria oświetlenia":20,
+  "Przeciek z dachu":10,
+  "Opóźniona dostawa":40,
+  "Nadgodziny":20,
+  "Nieprawidłowy stan magazynowy":30,
+  "Reklamacja klienta":20,
+  "Nieobecność pracownika":35,
+  "Prośba o podwyżkę":10,
+  "Konflikt między pracownikami":10,
+  "Zmęczenie pracownika":30
+ };
+
+ const totalWeight=events.reduce(
+  (sum,event)=>sum+(eventWeights[event.title]||0),
+  0
+ );
+
+ let eventRoll=Math.random()*totalWeight;
+
+ S.pendingEvent=events.find(event=>{
+  eventRoll-=eventWeights[event.title]||0;
+  return eventRoll<0;
+ })||events[events.length-1];
 
  if(S.pendingEvent.title==="Prośba o podwyżkę"){
  const employee=pickEmployeeForEvent();

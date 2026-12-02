@@ -4636,6 +4636,10 @@ S.rackSystem.forkliftWorkHours+=usable.length;
   if(S.gameHour%2===0)funnyEvent();
   if(S.gameHour%6===0)checkRandomEvent();
  if(S.dayHours>=8*S.shiftCount)endDay();
+
+ if(activeTab==="warehouse"||activeTab==="contracts"){
+  render();
+ }
 }
 
 

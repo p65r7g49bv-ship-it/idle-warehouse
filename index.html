@@ -3417,7 +3417,41 @@ function repairAllForklifts(){
 }
 
 /* PRACOWNICY */
+function employeeCount(){
+ return S.employees.length;
+}
 
+function employeeLimit(){
+ const limits=[0,5,10,15,25,35,45,65,85,100];
+ const level=clamp(
+  Math.floor(Number(S.upgrades.staffManagement)||1),
+  1,
+  9
+ );
+ return limits[level];
+}
+
+function employeeLimitMessage(){
+ const level=Math.floor(Number(S.upgrades.staffManagement)||1);
+ const limit=employeeLimit();
+
+ if(level>=9){
+  return "Osiągnięto maksymalny limit 100 pracowników. Badanie Zarządzanie kadrą jest już na poziomie 9.";
+ }
+
+ const nextLevel=level+1;
+ const requiredWarehouse=Math.min(nextLevel,6);
+ const costs={
+  2:50000,3:65000,4:70000,5:80000,
+  6:85000,7:100000,8:110000,9:150000
+ };
+
+ return "Osiągnięto limit "+limit+" pracowników. Aby zatrudnić kolejną osobę, rozwiń badanie Zarządzanie kadrą do poziomu "+nextLevel+
+  " (koszt: "+money(costs[nextLevel])+")"+
+  (S.warehouse.level<requiredWarehouse
+   ? " oraz rozbuduj magazyn do poziomu "+requiredWarehouse+"."
+   : ".");
+}
 function hireEmployee(){
  const cost=1500;
 
@@ -3468,7 +3502,10 @@ function hireEmployee(){
 
  S.money-=cost;
  S.finances.cost+=cost;
-
+ if(employeeCount()>=employeeLimit()){
+  alert(employeeLimitMessage());
+  return;
+ }
  const name=randomEmployeeName(S.employees);
 
  S.employees.push({

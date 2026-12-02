@@ -358,10 +358,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  font-size:13px;
  padding:15px;
 }
-/* Animowany wózek widłowy w dzienniku */
+/* Losowy patrol wózka widłowego */
 .chat-forklift-lane{
  position:relative;
- height:22px;
+ height:60px;
  width:100%;
  overflow:hidden;
  flex-shrink:0;
@@ -369,11 +369,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 .chat-forklift{
  position:absolute;
- left:-42px;
- top:0;
- width:38px;
- height:22px;
- animation:forkliftDrive 8s linear infinite;
+ left:0;
+ top:10px;
+ width:64px;
+ height:36px;
+ opacity:0;
+ transition:
+  left 1.2s linear,
+  top 1.2s linear,
+  transform .25s ease,
+  opacity .25s ease;
+ will-change:left,top,transform;
 }
 
 .chat-forklift svg{
@@ -382,11 +388,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  overflow:visible;
 }
 
-@keyframes forkliftDrive{
- 0%{left:-42px;transform:scaleX(1)}
- 48%{left:calc(100% - 38px);transform:scaleX(1)}
- 52%{left:calc(100% - 38px);transform:scaleX(-1)}
- 100%{left:-42px;transform:scaleX(-1)}
+.chat-forklift-pallet{
+ display:none;
+}
+
+.chat-forklift.has-pallet .forklift-pallet{
+ display:block;
+}
+
+.chat-forklift.has-boxes .forklift-pallet,
+.chat-forklift.has-boxes .forklift-boxes{
+ display:block;
 }
 /* Wymagania dla szkoleń i awansów */
 .action-group{

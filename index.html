@@ -5057,7 +5057,11 @@ transportContracts.forEach(contract=>{
    );
   }
  });
-
+ 
+ if(isControllerActive()){
+  runController();
+ }
+ 
 const avgSkill=activeWorkers.length
  ?activeWorkers.reduce((a,e)=>a+e.skill,0)/activeWorkers.length
  :0;

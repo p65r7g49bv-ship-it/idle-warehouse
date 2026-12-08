@@ -4356,6 +4356,8 @@ function generateOffers(){
    S.offers.push(special);
    targetTransportOffers=5;
   }
+   if(!S.controllerProcessing){
+  runController();
  }
 
  // Uzupełnienie pozostałych miejsc zwykłymi kontraktami.
@@ -4377,7 +4379,45 @@ function generateOffers(){
  }
 }
 
+function runController(){
+ if(S.controllerProcessing)return;
+ if(!isControllerActive())return;
+ if(effectiveWarehouseCapacity()<=0)return;
 
+ S.controllerProcessing=true;
+
+ try{
+  while(
+   activeContracts().length<contractLimit()-1
+  ){
+   const offer=S.offers.find(o=>
+    o.type!=="storage"&&
+    !o.special&&
+    o.storage<=S.warehouse.capacity*2&&
+    S.fleet.some(v=>
+     (MODELS[v.model]?.load||0)>=o.load&&
+     !v.broken&&
+     v.condition>0
+    )
+   );
+
+   if(!offer)break;
+
+   const before=S.contracts.length;
+
+   acceptContract(offer.id);
+
+   if(S.contracts.length===before)break;
+
+   log(
+    "Kontroler automatycznie podpisał kontrakt z firmą "+
+    offer.company+"."
+   );
+  }
+ }finally{
+  S.controllerProcessing=false;
+ }
+}
 function acceptContract(id){
  const o=S.offers.find(x=>x.id===id);
  if(!o)return;

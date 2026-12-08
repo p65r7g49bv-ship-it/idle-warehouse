@@ -1388,7 +1388,12 @@ function consumeForkliftBattery(v){
  if(Number(v.batteryChargingUntilHour||0)>S.gameHour)return;
 
  let charge=clamp(Number(v.batteryCharge??100),0,100);
- const nextCharge=charge-7.5;
+ const batteryDrain=
+  S.achievements.unlocked.includes("fleet_50")
+   ?6
+   :7.5;
+
+ const nextCharge=charge-batteryDrain;
 
  if(
   S.batterySystem.room&&

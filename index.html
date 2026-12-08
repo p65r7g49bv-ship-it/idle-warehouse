@@ -3284,7 +3284,13 @@ function developmentView(){
 
 
 function monthlyCostBreakdown(){
- const wages=S.employees.reduce((a,e)=>a+e.salary,0);
+ const wageDiscount=
+  S.achievements.unlocked.includes("capital_1m")
+   ?0.10
+   :0;
+
+ const baseWages=S.employees.reduce((a,e)=>a+e.salary,0);
+ const wages=Math.round(baseWages*(1-wageDiscount));
  const employerCosts=Math.round(wages*0.23);
  const rent=S.fleet.filter(v=>v.rented).reduce((a,v)=>a+(MODELS[v.model]?.rent||0),0);
  const electricity=3500+(S.warehouse.level-1)*5000;

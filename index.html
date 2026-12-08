@@ -2416,18 +2416,17 @@ function renderAchievementCabinet(){
        line-height:1.2;
        filter:${earned?"none":"grayscale(1)"};
       ">${earned?"🏆":"🔒"}</div>
-      <div style="
+       <div style="
        font-size:10px;
        color:${earned?color:"var(--muted)"};
-       margin-top:3px;
-      ">${String(i+1).padStart(2,"0")}</div>
+       margin-top:4px;
+       line-height:1.2;
+       overflow-wrap:anywhere;
+      ">${a[1]}</div>
      </div>
     `;
    }).join("")}
   </div>
-  <p class="small muted" style="margin-top:9px">
-   Najedź na puchar, aby zobaczyć jego nazwę i wymagania.
-  </p>
  </div>`;
 }
 function companyView(){

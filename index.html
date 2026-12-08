@@ -1521,9 +1521,14 @@ function employeePalletRate(e){
  const productivityPenalty=
   Math.max(0,Number(e.productivityPenalty)||0);
 
+ const achievementBonus=
+  S.achievements.unlocked.includes("pallets_500")
+   ?5
+   :0;
+
  return Math.max(
   0,
-  (base+experienceBonus)/10-productivityPenalty
+  (base+experienceBonus)/10-productivityPenalty+achievementBonus
  );
 }
 function employeeProductivityPercent(e){

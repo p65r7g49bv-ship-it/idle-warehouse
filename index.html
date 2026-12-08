@@ -4356,8 +4356,6 @@ function generateOffers(){
    S.offers.push(special);
    targetTransportOffers=5;
   }
-   if(!S.controllerProcessing){
-  runController();
  }
 
  // Uzupełnienie pozostałych miejsc zwykłymi kontraktami.
@@ -4377,8 +4375,11 @@ function generateOffers(){
 
   S.offers.push(offer);
  }
-}
 
+ if(!S.controllerProcessing){
+  runController();
+ }
+}
 function runController(){
  if(S.controllerProcessing)return;
  if(!isControllerActive())return;

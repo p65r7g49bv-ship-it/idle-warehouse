@@ -1920,8 +1920,81 @@ function renderCalendar(){
 
  document.getElementById("calendarGrid").innerHTML=html;
 }
+function checkAchievements(){
+ const a=S.achievements;
+
+ const wheelerStaff=S.employees.filter(
+  e=>e.role!=="Magazynier"
+ ).length;
+
+ const fleetCount=S.fleet.length;
+
+ let changed=false;
+
+ if(wheelerStaff>a.maxWheelerStaff){
+  a.maxWheelerStaff=wheelerStaff;
+  changed=true;
+ }
+
+ if(fleetCount>a.maxFleet){
+  a.maxFleet=fleetCount;
+  changed=true;
+ }
+
+ const completedContracts=S.contracts.filter(
+  c=>c.type!=="storage"&&c.done&&!c.failed
+ ).length;
+
+ const transportedPallets=S.contracts.reduce(
+  (sum,c)=>{
+   if(c.type==="storage")return sum;
+   return sum+Math.max(0,Number(c.shippedPallets)||0);
+  },
+  0
+ );
+
+ const conditions=[
+  ["contracts_10",completedContracts>=10],
+  ["contracts_50",completedContracts>=50],
+  ["contracts_200",completedContracts>=200],
+
+  ["pallets_100",transportedPallets>=100],
+  ["pallets_300",transportedPallets>=300],
+  ["pallets_500",transportedPallets>=500],
+
+  ["capital_200k",S.money>=200000],
+  ["capital_500k",S.money>=500000],
+  ["capital_1m",S.money>=1000000],
+
+  ["staff_5",a.maxWheelerStaff>=5],
+  ["staff_30",a.maxWheelerStaff>=30],
+  ["staff_50",a.maxWheelerStaff>=50],
+
+  ["fleet_5",a.maxFleet>=5],
+  ["fleet_30",a.maxFleet>=30],
+  ["fleet_50",a.maxFleet>=50],
+
+  ["warehouse_3",S.warehouse.level>=3],
+  ["warehouse_6",S.warehouse.level>=6],
+
+  ["reputation_40",S.rep>=40],
+  ["reputation_80",S.rep>=80],
+  ["reputation_100",S.rep>=100]
+ ];
+
+ conditions.forEach(([id,unlocked])=>{
+  if(unlocked&&!a.unlocked.includes(id)){
+   a.unlocked.push(id);
+   changed=true;
+  }
+ });
+
+ if(changed)saveGame();
+}
+
 
 function updateTop(){
+ checkAchievements();
  document.getElementById("moneyStat").textContent=money(S.money);
  document.getElementById("repStat").textContent=num(S.rep);
  document.getElementById("monthlyCostStat").textContent=

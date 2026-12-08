@@ -1482,7 +1482,14 @@ function effectiveWarehouseCapacity(){
   capacityFactor=rackCondition>0?0.5:0;
  }
 
- return Math.floor(S.warehouse.capacity*capacityFactor);
+ const achievementBonus=
+  S.achievements.unlocked.includes("warehouse_6")
+   ?50
+   :0;
+
+ return Math.floor(
+  (S.warehouse.capacity+achievementBonus)*capacityFactor
+ );
 }
 
 function freePalletPlaces(){

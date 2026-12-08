@@ -795,6 +795,7 @@ calendarDate:"2026-06-01",
   internUntilDay:0,
   shiftCount:1,
  transportManagers:0,
+ controllerUntilDate:"",
  pendingEvent:null,lastSeen:Date.now(),taxCycleRevenue:0,
 repEventShiftCount:0,
 palletRepairUntilHour:0,
@@ -924,6 +925,10 @@ function migrate(data){
    Math.floor(Number(data.transportManagers)||0)
   )
  );
+  merged.controllerUntilDate=
+  typeof data.controllerUntilDate==="string"
+   ?data.controllerUntilDate
+   :"";
  const savedCalendarDate=data.calendarDate;
 
  if(

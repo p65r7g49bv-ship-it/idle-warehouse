@@ -784,7 +784,12 @@ function fresh(){
    contractSigned:false
   },
   warehouseName:"",
-  calendarDate:"2026-06-01",
+  achievements:{
+ unlocked:[],
+ maxWheelerStaff:0,
+ maxFleet:0
+},
+calendarDate:"2026-06-01",
   money:20000,rep:0,day:1,gameHour:0,hourProgress:0,dayHours:0,
   lastMaintenanceChargeDay:0,
   internUntilDay:0,
@@ -897,7 +902,19 @@ function changeReputation(amount,reason=""){
 function migrate(data){
  const base=fresh();
  const merged={...base,...data};
-
+ merged.achievements={
+  unlocked:Array.isArray(data.achievements?.unlocked)
+   ?data.achievements.unlocked
+   :[],
+  maxWheelerStaff:Math.max(
+   0,
+   Math.floor(Number(data.achievements?.maxWheelerStaff)||0)
+  ),
+  maxFleet:Math.max(
+   0,
+   Math.floor(Number(data.achievements?.maxFleet)||0)
+  )
+ };
  const savedCalendarDate=data.calendarDate;
 
  if(

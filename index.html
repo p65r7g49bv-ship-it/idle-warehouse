@@ -2318,7 +2318,79 @@ document.getElementById("navigation").addEventListener("click",function(event){
  saveGame();
  render();
 });
+const ACHIEVEMENTS=[
+ ["contracts_10","Dzieciak od kontraktów","Ukończ 10 kontraktów"],
+ ["contracts_50","Kontrakt to moje drugie imię","Ukończ 50 kontraktów"],
+ ["contracts_200","Mów mi specjalista","Ukończ 200 kontraktów"],
+ ["pallets_100","Tu się jeździ","Przetransportuj 100 palet"],
+ ["pallets_300","Na jednej widle też umiem","Przetransportuj 300 palet"],
+ ["pallets_500","Pan Wózkowy","Przetransportuj 500 palet"],
+ ["capital_200k","Mała skarbonka","Uzbieraj 200 000 zł"],
+ ["capital_500k","Kupiłem sobie sejf","Uzbieraj 500 000 zł"],
+ ["capital_1m","Pierwszy milion trzeba ukraść","Uzbieraj 1 000 000 zł"],
+ ["staff_5","Takich trzech jak nas dwóch to nie ma ani jednego","Zatrudnij 5 wózkowych"],
+ ["staff_30","Ekipa do picia","Zatrudnij 30 wózkowych"],
+ ["staff_50","Legion","Zatrudnij 50 wózkowych"],
+ ["fleet_5","Wożę się pomału","Posiadaj 5 wózków"],
+ ["fleet_30","Pościgamy się?","Posiadaj 30 wózków"],
+ ["fleet_50","Zawsze chciałem mieć takie coś...","Posiadaj 50 wózków"],
+ ["warehouse_3","Nie od razu Rzym zbudowali","Rozbuduj magazyn do L3"],
+ ["warehouse_6","Zbudujemy naszej babci domek śliczny","Rozbuduj magazyn do L6"],
+ ["reputation_40","Ktoś coś gdzieś tam","Osiągnij reputację 40"],
+ ["reputation_80","Już nie taki byle Marian","Osiągnij reputację 80"],
+ ["reputation_100","Bonzo","Osiągnij reputację 100"]
+];
 
+function renderAchievementCabinet(){
+ const unlocked=S.achievements.unlocked;
+ const count=ACHIEVEMENTS.filter(
+  a=>unlocked.includes(a[0])
+ ).length;
+
+ return `
+ <div class="card">
+  <h3>🏆 Gablotka osiągnięć</h3>
+  <p class="muted small">Zdobyte puchary: <b>${count}/20</b></p>
+  <div style="
+   display:grid;
+   grid-template-columns:repeat(5,minmax(0,1fr));
+   gap:7px;
+   text-align:center;
+  ">
+   ${ACHIEVEMENTS.map((a,i)=>{
+    const earned=unlocked.includes(a[0]);
+    const colors=["#cd9b42","#b8c2ce","#d6a23e","#b87333"];
+    const color=colors[i%colors.length];
+
+    return `
+     <div title="${a[1]} — ${a[2]}"
+      style="
+       min-width:0;
+       padding:7px 2px;
+       border-radius:7px;
+       background:${earned?"#344354":"#182330"};
+       border:1px solid ${earned?color:"#34404d"};
+       opacity:${earned?1:0.45};
+      ">
+      <div style="
+       font-size:23px;
+       line-height:1.2;
+       filter:${earned?"none":"grayscale(1)"};
+      ">${earned?"🏆":"🔒"}</div>
+      <div style="
+       font-size:10px;
+       color:${earned?color:"var(--muted)"};
+       margin-top:3px;
+      ">${String(i+1).padStart(2,"0")}</div>
+     </div>
+    `;
+   }).join("")}
+  </div>
+  <p class="small muted" style="margin-top:9px">
+   Najedź na puchar, aby zobaczyć jego nazwę i wymagania.
+  </p>
+ </div>`;
+}
 function companyView(){
  const income=S.finances.income,costs=S.finances.cost;
  return `<h2>🏢 Firma</h2><div class="grid">
@@ -2326,7 +2398,7 @@ function companyView(){
  <p><b>${escapeHTML(S.warehouseName||"Nowy magazyn")}</b></p><p class="muted">Dzień działalności: ${S.day}</p>
  <p>Reputacja: <b>${S.rep} pkt</b></p>
 <p>Status firmy: <b class="good">${reputationTitle()}</b></p>Poziom magazynu: ${S.warehouse.level}</p><p>Stan techniczny: ${num(S.warehouse.condition)}%</p></div>
- <div class="card"><h3>Wyniki finansowe</h3><p>Przychody: <span class="good">${money(income)}</span></p>
+ ${renderAchievementCabinet()} <div class="card"><h3>Wyniki finansowe</h3><p>Przychody: <span class="good">${money(income)}</span></p>
  <p>Koszty: <span class="bad">${money(costs)}</span></p><p>Kary: <span class="bad">${money(S.finances.penalties)}</span></p>
  <p>Podatki: ${money(S.finances.tax)}</p><p>Bilans: <b>${money(income-costs-S.finances.penalties-S.finances.tax)}</b></p></div></div>
  <div class="card" style="margin-top:12px"><h3>Ustawienia przedsiębiorstwa</h3>

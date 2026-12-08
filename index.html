@@ -4278,7 +4278,35 @@ function makeSpecialOffer(){
 }
 
 
+function isControllerActive(){
+ return !!S.controllerUntilDate&&
+  getGameDate()<S.controllerUntilDate;
+}
 
+function hireController(){
+ if(!S.achievements.unlocked.includes("contracts_200")){
+  alert("Najpierw odblokuj osiągnięcie Mów mi specjalista.");
+  return;
+ }
+
+ if(isControllerActive()){
+  alert("Kontroler jest już zatrudniony.");
+  return;
+ }
+
+ if(S.money<10000){
+  alert("Brakuje środków na zatrudnienie kontrolera (10 000 zł).");
+  return;
+ }
+
+ S.money-=10000;
+ S.controllerUntilDate=addCalendarDays(getGameDate(),30);
+
+ log("Zatrudniono kontrolera kontraktów. Będzie pracował do "+S.controllerUntilDate+".");
+
+ saveGame();
+ render();
+}
 function generateOffers(){
  S.offers=[];
 

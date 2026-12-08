@@ -3357,7 +3357,8 @@ const batteryRoom=S.batterySystem.room
  const administration=
  15000+
  S.employees.length*1500+
- Math.max(0,S.shiftCount-1)*5000;
+ Math.max(0,S.shiftCount-1)*5000+
+ S.transportManagers*6000;
  const gross=wages+employerCosts+rent+electricity+water+clothing+land+maintenance+facilities+cleaningCompany+administration+batteryService+batteryRoom;
 
  const discount=

@@ -793,7 +793,9 @@ calendarDate:"2026-06-01",
   money:20000,rep:0,day:1,gameHour:0,hourProgress:0,dayHours:0,
   lastMaintenanceChargeDay:0,
   internUntilDay:0,
-  shiftCount:1,pendingEvent:null,lastSeen:Date.now(),taxCycleRevenue:0,
+  shiftCount:1,
+ transportManagers:0,
+ pendingEvent:null,lastSeen:Date.now(),taxCycleRevenue:0,
 repEventShiftCount:0,
 palletRepairUntilHour:0,
 palletRepairWorkerId:null,
@@ -915,6 +917,13 @@ function migrate(data){
    Math.floor(Number(data.achievements?.maxFleet)||0)
   )
  };
+  merged.transportManagers=Math.max(
+  0,
+  Math.min(
+   3,
+   Math.floor(Number(data.transportManagers)||0)
+  )
+ );
  const savedCalendarDate=data.calendarDate;
 
  if(

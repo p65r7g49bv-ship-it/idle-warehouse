@@ -4323,6 +4323,7 @@ function hireController(){
 
  S.money-=10000;
  S.controllerUntilDate=addCalendarDays(getGameDate(),30);
+ runController();
 
  log("Zatrudniono kontrolera kontraktów. Będzie pracował do "+S.controllerUntilDate+".");
 

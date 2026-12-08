@@ -2848,6 +2848,18 @@ function staffView(){
  <p>Bonus do zdobywania doświadczenia: <b class="good">+${employeeExperienceBonusText()}%</b></p>
  <button onclick="hireEmployee()">Zatrudnij pracownika · 1500 zł</button></div>
 
+ ${S.achievements.unlocked.includes("staff_50")?`
+ <div class="card" style="margin-top:12px">
+  <h3>🚛 Kierownicy transportu</h3>
+  <p>Zatrudnieni kierownicy: <b>${S.transportManagers}/${S.shiftCount}</b></p>
+  <p>Każdy kierownik nadzoruje jedną zmianę i zapewnia każdemu operatorowi na tej zmianie dodatkowe <b class="good">+8 palet/h</b>.</p>
+  <p>Wynagrodzenie: <b>6 000 zł/mies. za kierownika</b></p>
+  <button onclick="hireTransportManager()" ${S.transportManagers>=S.shiftCount?"disabled":""}>
+   ${S.transportManagers>=S.shiftCount?"Wszystkie zmiany mają kierownika":"Zatrudnij kierownika · 6 000 zł/mies."}
+  </button>
+ </div>
+ `:""}
+
  <div class="grid" style="margin-top:12px">${S.employees.map(e=>{
   const basicReady=!e.trainedBasic&&S.money>=1800;
   const advancedReady=e.trainedBasic&&!e.trainedAdvanced&&S.money>=3200;
@@ -3907,6 +3919,24 @@ function employeeLimitMessage(){
   (S.warehouse.level<requiredWarehouse
    ? " oraz rozbuduj magazyn do poziomu "+requiredWarehouse+"."
    : ".");
+}
+ function hireTransportManager(){
+ if(!S.achievements.unlocked.includes("staff_50")){
+  alert("Najpierw odblokuj osiągnięcie Legion.");
+  return;
+ }
+
+ if(S.transportManagers>=S.shiftCount){
+  alert("Każda aktywna zmiana ma już kierownika.");
+  return;
+ }
+
+ S.transportManagers++;
+
+ log("Zatrudniono kierownika transportu. Wynagrodzenie: 6 000 zł miesięcznie.");
+
+ saveGame();
+ render();
 }
 function hireEmployee(){
  const cost=1500;

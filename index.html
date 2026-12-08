@@ -1606,9 +1606,17 @@ function employeeShiftProductivity(shift){
  const assigned=employeesForShift(shift);
  const availableForklifts=forklifts().length;
 
- return assigned
-  .slice(0,availableForklifts)
-  .reduce((total,e)=>total+employeePalletRate(e),0);
+ const operators=assigned.slice(0,availableForklifts);
+
+ const managerBonus=
+  Number(S.transportManagers)>=Number(shift)
+   ?8
+   :0;
+
+ return operators.reduce(
+  (total,e)=>total+employeePalletRate(e)+managerBonus,
+  0
+ );
 }
 function formatTime(hours){
  const total=Math.floor(hours*60);

@@ -4324,13 +4324,30 @@ function makeStorageRentalOffer(){
   special:false
  };
 }
+
 function makeSpecialOffer(){
  if(maxLoad()<5000||S.warehouse.level<3)return null;
 
+ const level=reputationLevel();
+
+ const paymentRanges=[
+  [0,0],
+  [0,0],
+  [0,0],
+  [0,0],
+  [0,0],
+  [150000,250000],
+  [250000,350000],
+  [350000,450000],
+  [500000,1000000]
+ ];
+
+ const range=paymentRanges[level-1];
  const company=pick(COMPANIES.filter(c=>c[2]==="global"));
  const total=Math.max(1,Math.round(rand(100,240)*.6));
- const payment=rand(200000,400000);
- const penalty=rand(300000,500000);
+ const totalValue=Math.round(rand(range[0],range[1]));
+ const advance=Math.round(totalValue*.5);
+ const penalty=Math.round(totalValue*1.2);
  const p=Math.max(2,Math.ceil(total/8));
 
  return {
@@ -4338,20 +4355,20 @@ function makeSpecialOffer(){
   tier:"special",
   tierName:"Kontrakt specjalny",
   company:company[0]+" — PILNE ZLECENIE",
-  desc:"Pilna dostawa dla strategicznego partnera. Wymagana natychmiastowa mobilizacja największych wózków.",
+  desc:"Pilna dostawa dla strategicznego partnera. Wymagana natychmiastowa mobilizacja.",
   p,
   storage:Math.ceil(total*.35),
   days:0,
   deadlineHours:8,
   timeLabel:"8 godzin",
-  advance:payment,
+  totalValue,
+  advance,
   penalty,
   load:5000,
-  rep:0,
-  value:0,
+  rep:5,
+  value:totalValue,
   totalPallets:total,
-  special:true,
-  reputationPenalty:10
+  special:true
  };
 }
 
@@ -4397,8 +4414,20 @@ function generateOffers(){
  const tiers=contractClientTiers();
  const availableTiers=tiers.filter(t=>availableContractLoads(t).length>0);
 
+ const level=reputationLevel();
+
+ const specialChances=[
+  0,0,0,0,0,
+  0.20,
+  0.30,
+  0.40,
+  0.50
+ ];
+
+ const specialChance=specialChances[level-1]||0;
+
  const specialEligible=
-  S.rep>=60&&
+  specialChance>0&&
   maxLoad()>=5000&&
   S.warehouse.level>=3;
 
@@ -4406,7 +4435,7 @@ function generateOffers(){
  let targetTransportOffers=4;
 
  // 50% szans na jeden kontrakt specjalny.
- if(specialEligible&&Math.random()<0.50){
+ if(specialEligible&&Math.random()<specialChance){
   const special=makeSpecialOffer();
 
   if(special&&special.storage<=S.warehouse.capacity*2){

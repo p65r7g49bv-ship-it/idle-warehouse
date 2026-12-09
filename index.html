@@ -5190,11 +5190,15 @@ transportContracts.forEach(contract=>{
  staffedOperators.forEach(operator=>{
   const vehicleLoad=MODELS[operator.vehicle.model]?.load||0;
 
-  if(vehicleLoad<Number(contract.load||0))return;
+  if(
+ !contract.special&&
+ vehicleLoad<Number(contract.load||0)
+)return;
 
-  const eligibleCount=transportContracts.filter(other=>
-   vehicleLoad>=Number(other.load||0)
-  ).length;
+ const eligibleCount=transportContracts.filter(other=>
+ other.special||
+ vehicleLoad>=Number(other.load||0)
+).length;
 
   if(eligibleCount>0){
    rate+=employeePalletRate(operator.worker)/eligibleCount;

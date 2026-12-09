@@ -1962,10 +1962,7 @@ function renderCalendar(){
 function checkAchievements(){
  const a=S.achievements;
 
- const wheelerStaff=S.employees.filter(
-  e=>e.role!=="Magazynier"
- ).length;
-
+const wheelerStaff=S.employees.length;
  const fleetCount=S.fleet.length;
 
  let changed=false;
@@ -3187,17 +3184,18 @@ function developmentView(){
   {
    key:"staffManagement",
    title:"Zarządzanie kadrą",
-   levels:[
-    "Limit: maksymalnie 5 operatorów wózków.",
-    "Limit: maksymalnie 10 operatorów wózków.",
-    "Limit: maksymalnie 15 operatorów wózków.",
-    "Limit: maksymalnie 25 operatorów wózków.",
-    "Limit: maksymalnie 35 operatorów wózków.",
-    "Limit: maksymalnie 45 operatorów wózków.",
-    "Limit: maksymalnie 65 operatorów wózków.",
-    "Limit: maksymalnie 85 operatorów wózków.",
-    "Limit: maksymalnie 100 operatorów wózków."
-   ],
+  levels:[
+   "Limit: maksymalnie 10 pracowników.",
+   "Limit: maksymalnie 20 pracowników.",
+   "Limit: maksymalnie 30 pracowników.",
+   "Limit: maksymalnie 50 pracowników.",
+   "Limit: maksymalnie 100 pracowników.",
+   "Limit: maksymalnie 150 pracowników.",
+   "Limit: maksymalnie 160 pracowników.",
+   "Limit: maksymalnie 180 pracowników.",
+   "Limit: maksymalnie 200 pracowników."
+],
+
    costs:{
     2:50000,
     3:65000,
@@ -3325,7 +3323,7 @@ function developmentView(){
    ?(S.warehouse.level>=6?9:S.warehouse.level)
    :item.levels.length;
   const nextLevel=level+1;
-  const currentLimit=[0,5,10,15,25,35,45,65,85,100][level]||0;
+  const currentLimit=[0,10,20,30,50,100,150,160,180,200][level]||0;
   const cost=item.costs[nextLevel];
   const currentDescription=item.levels[level-1];
 
@@ -3924,8 +3922,9 @@ function employeeCount(){
  return S.employees.length;
 }
 
+
 function employeeLimit(){
- const limits=[0,5,10,15,25,35,45,65,85,100];
+ const limits=[0,10,20,30,50,100,150,160,180,200];
  const level=clamp(
   Math.floor(Number(S.upgrades.staffManagement)||1),
   1,
@@ -3939,7 +3938,7 @@ function employeeLimitMessage(){
  const limit=employeeLimit();
 
  if(level>=9){
-  return "Osiągnięto maksymalny limit 100 pracowników. Badanie Zarządzanie kadrą jest już na poziomie 9.";
+  return "Osiągnięto maksymalny limit 200 pracowników. Badanie Zarządzanie kadrą jest już na poziomie 9.";
  }
 
  const nextLevel=level+1;
@@ -3955,6 +3954,7 @@ function employeeLimitMessage(){
    ? " oraz rozbuduj magazyn do poziomu "+requiredWarehouse+"."
    : ".");
 }
+
  function hireTransportManager(){
  if(!S.achievements.unlocked.includes("staff_50")){
   alert("Najpierw odblokuj osiągnięcie Legion.");

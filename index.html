@@ -4165,16 +4165,69 @@ function dismissEmployee(id){
  render();
 }
 function trainEmployee(id,type){
- const e=S.employees.find(x=>x.id===id);if(!e)return;
- const cost=type==="basic"?1800:3200;
- if(S.money<cost){alert("Za mało środków.");return}
- if(type==="advanced"&&!e.trainedBasic){alert("Najpierw ukończ szkolenie podstawowe.");return}
- if(type==="basic"&&e.trainedBasic){alert("To szkolenie jest już ukończone.");return}
- if(type==="advanced"&&e.trainedAdvanced){alert("To szkolenie jest już ukończone.");return}
- S.money-=cost;S.finances.cost+=cost;
- if(type==="basic")e.trainedBasic=true;else e.trainedAdvanced=true;
- e.skill=clamp(e.skill+15,0,100);
- log(e.name+" ukończył szkolenie "+(type==="basic"?"podstawowe":"zaawansowane")+".");saveGame();render();
+ const e=S.employees.find(x=>x.id===id);
+ if(!e)return;
+
+ const costs={
+  basic:1800,
+  advanced:3200,
+  crane:1200
+ };
+
+ const cost=costs[type];
+ if(!cost)return;
+
+ if(S.money<cost){
+  alert("Za mało środków.");
+  return;
+ }
+
+ if(type==="advanced"&&!e.trainedBasic){
+  alert("Najpierw ukończ szkolenie podstawowe.");
+  return;
+ }
+
+ if(type==="basic"&&e.trainedBasic){
+  alert("To szkolenie jest już ukończone.");
+  return;
+ }
+
+ if(type==="advanced"&&e.trainedAdvanced){
+  alert("To szkolenie jest już ukończone.");
+  return;
+ }
+
+ if(type==="crane"&&e.trainedCrane){
+  alert("Ten pracownik posiada już uprawnienia operatora suwnicy.");
+  return;
+ }
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+
+ if(type==="basic"){
+  e.trainedBasic=true;
+  e.skill=clamp(e.skill+15,0,100);
+ }else if(type==="advanced"){
+  e.trainedAdvanced=true;
+  e.skill=clamp(e.skill+15,0,100);
+ }else if(type==="crane"){
+  e.trainedCrane=true;
+ }
+
+ const trainingNames={
+  basic:"podstawowe",
+  advanced:"zaawansowane",
+  crane:"operatora suwnicy"
+ };
+
+ log(
+  e.name+" ukończył szkolenie "+
+  trainingNames[type]+". Koszt: "+money(cost)+"."
+ );
+
+ saveGame();
+ render();
 }
 function promoteEmployee(id){
  const e=S.employees.find(x=>x.id===id);if(!e)return;

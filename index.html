@@ -5067,9 +5067,28 @@ transportContracts.forEach(contract=>{
      "Aktualny stan: "+num(S.rackSystem.condition)+"%."
     );
    }
+
    c.done=true;
 
+   // WYPLATA POZOSTALEJ CZESCI KONTRAKTU
+   if(Number(c.totalValue)>0){
+    const balance=Math.max(
+     0,
+     Number(c.totalValue)-Number(c.advance||0)
+    );
+
+    S.money+=balance;
+    S.finances.income+=balance;
+    S.taxCycleRevenue+=balance;
+
+    log(
+     "Wypłacono pozostałe 50% wynagrodzenia: "+
+     money(balance)+"."
+    );
+   }
+
    let reputationReward=c.rep||0;
+
 
    if(!c.special&&S.upgrades.marketing>=2&&Math.random()<.5){
     reputationReward*=2;
@@ -5098,12 +5117,11 @@ transportContracts.forEach(contract=>{
    S.money-=penalty;
    S.finances.penalties+=penalty;
 
-   if(c.special){
-    changeReputation(
-     -10,
-     "Nie wykonano kontraktu specjalnego firmy "+c.company+"."
-    );
-   }
+   changeReputation(
+    c.special?-5:-1,
+    "Nie wykonano kontraktu firmy "+c.company+"."
+   );
+
 
    log(
     "NIEPOWODZENIE KONTRAKTU: "+c.company+

@@ -3191,7 +3191,7 @@ ${o.requiresCrane?'<p>Wyposażenie dodatkowe: <b>Suwnica magazynowa</b></p><p>Pe
    <p>Czas realizacji: <b>${escapeHTML(o.timeLabel||o.days+" dni")}</b></p>
    <p>Zapłata: <span class="good"><b>${money(o.advance)}</b></span></p>
    <p>Kara za niewykonanie: <span class="bad"><b>${money(o.penalty)}</b></span></p>
-   ${o.special?'<p class="bad"><b>Utrata reputacji: 10 pkt</b></p>':""}
+   ${o.special?'<p class="bad"><b>Utrata reputacji: 5 pkt</b></p>':""}
    ${!o.special?'<p>Reputacja po wykonaniu: +'+num(o.rep)+'</p>':""}
    <button
  onclick="acceptContract(${o.id})"

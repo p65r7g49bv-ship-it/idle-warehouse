@@ -841,7 +841,7 @@ upgrades:{
  warehouseCare:1,
  staffManagement:1
 },
-  employees:[{id:1,name:randomEmployeeName(),role:"Magazynier",salary:3800,hours:180,skill:0,udt:true,promotionLevel:0,trainedBasic:false,trainedAdvanced:false}],
+employees:[{id:1,name:randomEmployeeName(),role:"Magazynier",salary:3800,hours:180,skill:0,udt:true,promotionLevel:0,trainedBasic:false,trainedAdvanced:false,trainedCrane:false}],
  fleet:[{
  id:1,
  model:"RX18",
@@ -1193,6 +1193,7 @@ v.batteryChargingUntilHour=Math.max(
   e.promotionLevel??=0;
   e.trainedBasic??=false;
   e.trainedAdvanced??=false;
+  e.trainedCrane??=false;
   e.udt??=true;
  });
 

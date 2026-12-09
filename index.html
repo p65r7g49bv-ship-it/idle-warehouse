@@ -4435,7 +4435,9 @@ function makeStorageRentalOffer(){
 }
 
 function makeSpecialOffer(){
- if(maxLoad()<5000||S.warehouse.level<3)return null;
+ if(maxLoad()<=0||S.warehouse.level<3)return null;
+
+ const requiresCrane=Math.random()<0.35;
 
  const level=reputationLevel();
 
@@ -4464,7 +4466,9 @@ function makeSpecialOffer(){
   tier:"special",
   tierName:"Kontrakt specjalny",
   company:company[0]+" — PILNE ZLECENIE",
-  desc:"Pilna dostawa dla strategicznego partnera. Wymagana natychmiastowa mobilizacja.",
+ desc:requiresCrane
+  ?"Pilna dostawa dla strategicznego partnera. Wymagana suwnica i wykwalifikowany operator."
+  :"Pilna dostawa dla strategicznego partnera. Wymagany sprawny wózek widłowy.",
   p,
   storage:Math.ceil(total*.35),
   days:0,
@@ -4473,7 +4477,8 @@ function makeSpecialOffer(){
   totalValue,
   advance,
   penalty,
-  load:5000,
+  load:0,
+requiresCrane,
   rep:5,
   value:totalValue,
   totalPallets:total,
@@ -4535,9 +4540,9 @@ function generateOffers(){
 
  const specialChance=specialChances[level-1]||0;
 
- const specialEligible=
+const specialEligible=
   specialChance>0&&
-  maxLoad()>=5000&&
+  maxLoad()>0&&
   S.warehouse.level>=3;
 
  // Domyślnie cztery zwykłe kontrakty.

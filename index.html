@@ -1963,7 +1963,9 @@ function checkAchievements(){
  const a=S.achievements;
 
 const wheelerStaff=S.employees.length;
- const fleetCount=S.fleet.length;
+const fleetCount=S.fleet.filter(
+  v=>!v.rented
+).length;
 
  let changed=false;
 

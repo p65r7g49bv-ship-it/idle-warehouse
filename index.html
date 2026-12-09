@@ -4233,18 +4233,25 @@ function availableContractLoads(tier){
  );
 }
 
+
 function makeRegularOffer(tier){
  const loads=availableContractLoads(tier);
  if(!loads.length)return null;
 
  const total=Math.max(1,Math.round(
- rand(tier.pallets[0],tier.pallets[1])*.6
-));
+  rand(tier.pallets[0],tier.pallets[1])*.6
+ ));
  const days=rand(1,3);
  const load=pick(loads);
  const p=Math.max(2,Math.ceil(total/(days*8)));
  const companyPool=COMPANIES.filter(c=>c[2]===tier.key);
  const company=companyPool.length?pick(companyPool):pick(COMPANIES);
+
+ const totalValue=Math.round(
+  rand(tier.payment[0],tier.payment[1])
+ );
+ const advance=Math.round(totalValue*.5);
+ const penalty=Math.round(totalValue*1.2);
 
  return {
   id:S.nextId++,
@@ -4257,15 +4264,17 @@ function makeRegularOffer(tier){
   days,
   deadlineHours:days*8*S.shiftCount,
   timeLabel:days+" dni",
-  advance:rand(tier.payment[0],tier.payment[1]),
-  penalty:rand(tier.penalty[0],tier.penalty[1]),
+  totalValue,
+  advance,
+  penalty,
   load,
   rep:tier.repReward,
-  value:0,
+  value:totalValue,
   totalPallets:total,
   special:false
  };
 }
+
 function makeStorageRentalOffer(){
  const rep=S.rep;
 

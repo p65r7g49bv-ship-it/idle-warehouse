@@ -2623,6 +2623,17 @@ return `<h2>🏬 Magazyn</h2>
   </div>
 
   <div class="warehouse-side">
+
+ <div class="card" style="margin-bottom:12px">
+  <h3>🏗️ Suwnice magazynowe</h3>
+  <p>Zakupione suwnice: <b>${w.cranes.length}/2</b></p>
+  <p>Suwnica umożliwia realizację specjalnych kontraktów wymagających obsługi ciężkich ładunków.</p>
+  <p>Koszt zakupu: <b class="price">90 000 zł</b></p>
+  <button onclick="buyCrane()" ${w.cranes.length>=2||S.money<90000?"disabled":""}>
+   ${w.cranes.length>=2?"Osiągnięto limit suwnic":"Kup suwnicę · 90 000 zł"}
+  </button>
+ </div>
+
  <h3 style="margin-top:0">Zaplecze socjalne i techniczne</h3>
  <p class="muted">Obiekty zapewniają dodatkowe korzyści operatorom wózków. Bonusy doświadczenia sumują się z bonusami ze szkoleń.</p>
 
@@ -4783,7 +4794,39 @@ function buildFacility(key,cost){
  S.money-=cost;S.finances.cost+=cost;S.warehouse[key]=true;
  log("Uruchomiono nowy obiekt zaplecza: "+key+".");saveGame();render();
 }
+function buyCrane(){
+ const w=S.warehouse;
+ const cost=90000;
 
+ if(w.cranes.length>=2){
+  alert("Magazyn może posiadać maksymalnie 2 suwnice.");
+  return;
+ }
+
+ if(S.money<cost){
+  alert("Za mało środków. Zakup suwnicy kosztuje 90 000 zł.");
+  return;
+ }
+
+ const id=w.nextCraneId++;
+
+ S.money-=cost;
+ S.finances.cost+=cost;
+
+ w.cranes.push({
+  id,
+  serviceUntilHour:0,
+  nextServiceDay:S.day+30
+ });
+
+ log(
+  "Zakupiono suwnicę magazynową nr "+id+
+  ". Koszt: 90 000 zł."
+ );
+
+ saveGame();
+ render();
+}
 
 function upgradeResearch(key){
  const costs={

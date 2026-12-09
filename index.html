@@ -818,16 +818,19 @@ batteryNextId:1,
  amTraining:false
 },
   warehouse:{
- level:1,
- capacity:30,
- condition:100,
- serviceCenter:false,
- canteen:false,
- smoking:false,
- multimedia:false,
- developmentDept:false,
- cleaningCompany:false
+   level:1,
+   capacity:30,
+   condition:100,
+   serviceCenter:false,
+   canteen:false,
+   smoking:false,
+   multimedia:false,
+   developmentDept:false,
+   cleaningCompany:false,
+   cranes:[],
+   nextCraneId:1
 },
+
 upgradeSystemVersion:1,
 upgrades:{
  automation:1,
@@ -1023,7 +1026,36 @@ merged.shipmentHoldUntilHour=Math.max(
  0,
  Math.floor(Number(merged.shipmentHoldUntilHour)||0)
 );
- merged.warehouse={...base.warehouse,...(data.warehouse||{})};
+
+ merged.warehouse={
+  ...base.warehouse,
+  ...(data.warehouse||{})
+ };
+
+ merged.warehouse.cranes=Array.isArray(
+  merged.warehouse.cranes
+ )
+  ?merged.warehouse.cranes.slice(0,2)
+  :[];
+
+ merged.warehouse.cranes.forEach(crane=>{
+  crane.id=Number(crane.id)||1;
+  crane.serviceUntilHour=Math.max(
+   0,
+   Number(crane.serviceUntilHour)||0
+  );
+  crane.nextServiceDay=Math.max(
+   1,
+   Number(crane.nextServiceDay)||30
+  );
+ });
+
+ merged.warehouse.nextCraneId=Math.max(
+  Number(merged.warehouse.nextCraneId)||1,
+  ...merged.warehouse.cranes.map(crane=>crane.id+1),
+  1
+ );
+
  merged.rackSystem={
  ...base.rackSystem,
  ...(data.rackSystem||{})

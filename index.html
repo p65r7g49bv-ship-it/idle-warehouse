@@ -876,31 +876,59 @@ function loadGame(){
 function contractTotal(c){
  return Math.max(1,Math.round(Number(c.totalPallets)||Number(c.p||1)*8*Number(c.days||1)));
 }
+
+function reputationLevel(value=S.rep){
+ const rep=Math.max(0,Math.floor(Number(value)||0));
+
+ if(rep<=30)return 1;
+ if(rep<=60)return 2;
+ if(rep<=100)return 3;
+ if(rep<=150)return 4;
+ if(rep<=225)return 5;
+ if(rep<=300)return 6;
+ if(rep<=400)return 7;
+ if(rep<=499)return 8;
+ return 9;
+}
+
 function reputationTitle(value=S.rep){
- if(value<=30)return "Nowa firma na rynku";
- if(value<=50)return "Mała firma";
- if(value<=70)return "Średnia firma";
- if(value<=80)return "Duża firma";
- if(value<=99)return "Ceniona firma w kraju";
- return "Rozpoznawalna marka na świecie";
+ const titles=[
+  "Lokalny przewoźnik",
+  "Firma regionalna",
+  "Rozpoznawalna firma",
+  "Duży operator",
+  "Firma ogólnokrajowa",
+  "Lider branży",
+  "Potentat logistyczny",
+  "Międzynarodowy operator",
+  "Legenda logistyki"
+ ];
+
+ return titles[reputationLevel(value)-1];
 }
 
 function changeReputation(amount,reason=""){
- const oldValue=clamp(Math.round(Number(S.rep)||0),0,100);
-
- S.rep=clamp(
-  Math.round(oldValue+Number(amount||0)),
+ const oldValue=Math.max(
   0,
-  100
+  Math.round(Number(S.rep)||0)
+ );
+
+ S.rep=Math.max(
+  0,
+  Math.round(oldValue+Number(amount||0))
  );
 
  const difference=S.rep-oldValue;
 
  if(difference!==0){
   const direction=difference>0?"wzrosła":"spadła";
-  log("Reputacja firmy "+direction+" o "+Math.abs(difference)+" pkt. "+reason);
+  log(
+   "Reputacja firmy "+direction+" o "+
+   Math.abs(difference)+" pkt. "+reason
+  );
  }
 }
+
 
 function migrate(data){
  const base=fresh();
@@ -967,10 +995,9 @@ function migrate(data){
  merged.lastMaintenanceChargeDay=
   Math.max(0,Math.floor(Number(data.lastMaintenanceChargeDay)||0));
 }
- merged.rep=clamp(
- Math.round(Number(merged.rep)||0),
+merged.rep=Math.max(
  0,
-  100
+  Math.round(Number(merged.rep)||0)
 );
 
 merged.repEventShiftCount=clamp(

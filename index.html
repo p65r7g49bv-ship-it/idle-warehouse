@@ -4681,25 +4681,56 @@ render();
   return;
  }
 
- // STANDARDOWE KONTRAKTY TRANSPORTOWE
- if(!S.fleet.some(v=>
-  (MODELS[v.model]?.load||0)>=o.load&&
-  !v.broken&&
-  v.condition>0
- )){
+// WYMAGANIA SPRZĘTOWE KONTRAKTÓW
+const operationalForklifts=S.fleet.filter(v=>
+ !v.broken&&v.condition>0
+);
+
+if(o.special){
+ if(operationalForklifts.length===0){
+  alert("Brak sprawnego wózka widłowego. Każdy kontrakt specjalny wymaga przynajmniej jednego wózka.");
+  return;
+ }
+
+ if(o.requiresCrane){
+  const availableCrane=S.warehouse.cranes.some(crane=>
+   Number(crane.serviceUntilHour||0)<=S.gameHour
+  );
+
+  const qualifiedOperator=S.employees.some(e=>
+   e.trainedCrane===true
+  );
+
+  if(!availableCrane&&!qualifiedOperator){
+   alert("Brak dostępnej suwnicy oraz pracownika z uprawnieniami operatora suwnicy.");
+   return;
+  }
+
+  if(!availableCrane){
+   alert("Brak dostępnej suwnicy. Wszystkie suwnice mogą być w trakcie przeglądu.");
+   return;
+  }
+
+  if(!qualifiedOperator){
+   alert("Brak pracownika z uprawnieniami operatora suwnicy. Wykup odpowiedni kurs w zakładce Kadra.");
+   return;
+  }
+ }
+}else{
+ const suitableForklift=operationalForklifts.some(v=>
+  (MODELS[v.model]?.load||0)>=o.load
+ );
+
+ if(!suitableForklift){
   alert("Brak sprawnego wózka o wymaganym udźwigu.");
   return;
  }
+}
 
- if(o.special&&maxLoad()<5000){
-  alert("Kontrakt specjalny wymaga sprawnego wózka o udźwigu 5000 kg.");
-  return;
- }
-
- if(o.storage>S.warehouse.capacity*2){
-  alert("Magazyn ma zbyt małą pojemność.");
-  return;
- }
+if(o.storage>S.warehouse.capacity*2){
+ alert("Magazyn ma zbyt małą pojemność.");
+ return;
+}
 
  const total=contractTotal(o);
 

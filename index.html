@@ -1038,16 +1038,35 @@ merged.shipmentHoldUntilHour=Math.max(
   ?merged.warehouse.cranes.slice(0,2)
   :[];
 
- merged.warehouse.cranes.forEach(crane=>{
+merged.warehouse.cranes.forEach(crane=>{
   crane.id=Number(crane.id)||1;
   crane.serviceUntilHour=Math.max(
    0,
    Number(crane.serviceUntilHour)||0
   );
-  crane.nextServiceDay=Math.max(
-   1,
-   Number(crane.nextServiceDay)||30
+
+  if(
+   typeof crane.nextServiceDate==="string"&&
+   isValidCalendarDate(crane.nextServiceDate)
+  ){
+   return;
+  }
+
+  let remainingDays=Math.max(
+   0,
+   Math.floor(Number(crane.nextServiceDay)||30)-
+   Math.floor(Number(merged.day)||1)
   );
+
+  let serviceDate=merged.calendarDate;
+
+  while(remainingDays>0){
+   serviceDate=getNextWorkingDate(serviceDate);
+   remainingDays--;
+  }
+
+  crane.nextServiceDate=serviceDate;
+  delete crane.nextServiceDay;
  });
 
  merged.warehouse.nextCraneId=Math.max(

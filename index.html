@@ -2594,7 +2594,8 @@ function facilityCard(key,title,desc,cost,monthly){
 function fleetView(){
   const ownedCount=S.fleet.filter(v=>!v.rented).length;
  const rentedCount=S.fleet.filter(v=>v.rented).length;
- const maxOwned=S.warehouse.level*3+2;
+ const ownedLimits=[0,10,20,30,50,100,200];
+const maxOwned=ownedLimits[S.warehouse.level]||10;
 
  const operationalCount=forklifts().length;
  const staffedCount=staffedForklifts();
@@ -3521,7 +3522,8 @@ function buyForklift(model){
  }
 
  const ownedCount=S.fleet.filter(v=>!v.rented).length;
- const maxOwned=S.warehouse.level*3+2;
+ const ownedLimits=[0,10,20,30,50,100,200];
+const maxOwned=ownedLimits[S.warehouse.level]||10;
 
  if(ownedCount>=maxOwned){
   alert("Brak miejsca na kolejne kupione wózki.");

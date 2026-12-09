@@ -5005,6 +5005,21 @@ function hourlyTick(){
  S.gameHour++;
  S.dayHours++;
 
+ // ZAKOŃCZENIE SERWISU SUWNIC
+ S.warehouse.cranes.forEach(crane=>{
+  if(
+   crane.serviceUntilHour>0&&
+   S.gameHour>=crane.serviceUntilHour
+  ){
+   crane.serviceUntilHour=0;
+
+   log(
+    "Suwnica nr "+crane.id+
+    " zakończyła przegląd techniczny i wróciła do pracy."
+   );
+  }
+ });
+
 updateBatteryCharging();
 
 const workers=employeesForShift(getShift());
@@ -6303,6 +6318,23 @@ function checkReputationEventAfterShift(){
 function endDay(){
  S.dayHours=0;
  S.day++;
+
+ // URUCHOMIENIE OKRESOWEGO SERWISU SUWNIC
+ S.warehouse.cranes.forEach(crane=>{
+  if(
+   crane.nextServiceDay<=S.day&&
+   crane.serviceUntilHour<=S.gameHour
+  ){
+   crane.serviceUntilHour=S.gameHour+9;
+   crane.nextServiceDay=S.day+30;
+
+   log(
+    "Suwnica nr "+crane.id+
+    " została wyłączona z eksploatacji. "+
+    "Rozpoczęto bezpłatny przegląd techniczny (8 godzin)."
+   );
+  }
+ });
 
  const previousDate=getGameDate();
 

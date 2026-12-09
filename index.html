@@ -4688,9 +4688,7 @@ render();
  }
 
 // WYMAGANIA SPRZĘTOWE KONTRAKTÓW
-const operationalForklifts=S.fleet.filter(v=>
- !v.broken&&v.condition>0
-);
+const operationalForklifts=forklifts();
 
 if(o.special){
  if(operationalForklifts.length===0){

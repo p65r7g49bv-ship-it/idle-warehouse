@@ -4130,8 +4130,24 @@ function promoteEmployee(id){
 
 /* KONTRAKTY — SYSTEM REPUTACJI I KONTRAKTÓW SPECJALNYCH */
 
+
 function contractClientTiers(){
  const rep=S.rep;
+ const level=reputationLevel(rep);
+
+ const paymentRanges=[
+  [3000,6000],
+  [6000,12000],
+  [13000,30000],
+  [30000,60000],
+  [60000,80000],
+  [80000,120000],
+  [120000,200000],
+  [200000,250000],
+  [250000,400000]
+ ];
+
+ const payment=paymentRanges[level-1];
 
  const tiers=[
   {
@@ -4140,73 +4156,74 @@ function contractClientTiers(){
    minLoad:1800,
    maxLoad:1800,
    pallets:[8,22],
-   payment:[2000,5500],
+   payment,
    penalty:[4000,6000],
    repReward:1
   }
  ];
 
- if(rep>=31)tiers.push({
+ if(level>=2)tiers.push({
   key:"regional",
   name:"Firmy regionalne",
   minLoad:1800,
   maxLoad:2400,
   pallets:[20,60],
-  payment:[5000,10000],
+  payment,
   penalty:[7000,14000],
-  repReward:2
+  repReward:1
  });
 
- if(rep>=51)tiers.push({
+ if(level>=3)tiers.push({
   key:"large",
   name:"Duże przedsiębiorstwa",
   minLoad:1800,
   maxLoad:3000,
   pallets:[50,70],
-  payment:[8000,20000],
+  payment,
   penalty:[14000,25000],
-  repReward:3
+  repReward:1
  });
 
- if(rep>=71)tiers.push({
+ if(level>=4)tiers.push({
   key:"national",
   name:"Ogólnopolskie koncerny",
   minLoad:1800,
   maxLoad:5000,
   pallets:[70,100],
-  payment:[20000,40000],
+  payment,
   penalty:[25000,45000],
-  repReward:4
+  repReward:1
  });
 
- if(rep>=81)tiers.push({
+ if(level>=5)tiers.push({
   key:"international",
   name:"Międzynarodowe korporacje",
   minLoad:1800,
   maxLoad:5000,
   pallets:[100,200],
-  payment:[45000,65000],
+  payment,
   penalty:[60000,75000],
-  repReward:5
+  repReward:1
  });
 
- if(rep>=95)tiers.push({
+ if(level>=6)tiers.push({
   key:"global",
   name:"Najwięksi gracze na rynku",
   minLoad:3000,
   maxLoad:5000,
   pallets:[100,240],
-  payment:[80000,100000],
+  payment,
   penalty:[90000,120000],
-  repReward:6
+  repReward:1
  });
 
- if(rep>70){
+ if(level>=4){
   return tiers.filter(t=>t.key!=="local");
  }
 
  return tiers;
 }
+
 
 function availableContractLoads(tier){
  return [1800,2400,3000,5000].filter(load=>

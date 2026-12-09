@@ -3441,7 +3441,8 @@ const batteryRoom=S.batterySystem.room
  const clothing=S.employees.length*90;
  const land=S.warehouse.level<=3?40000:75000;
  const maintenance=800+S.fleet.length*350;
-
+ const craneMaintenance=S.warehouse.cranes.length*5000;
+ 
   const facilities=
   (S.warehouse.canteen?15000:0)+
   (S.warehouse.smoking?1000:0)+
@@ -3456,7 +3457,7 @@ const batteryRoom=S.batterySystem.room
  S.employees.length*1500+
  Math.max(0,S.shiftCount-1)*5000+
  S.transportManagers*6000;
- const gross=wages+employerCosts+rent+electricity+water+clothing+land+maintenance+facilities+cleaningCompany+administration+batteryService+batteryRoom;
+const gross=wages+employerCosts+rent+electricity+water+clothing+land+maintenance+craneMaintenance+facilities+cleaningCompany+administration+batteryService+batteryRoom;
 
  const discount=
   S.achievements.unlocked.includes("reputation_100")
@@ -3468,7 +3469,7 @@ const batteryRoom=S.batterySystem.room
  return {
   wages,employerCosts,rent,electricity,water,clothing,land,maintenance,
   facilities,cleaningCompany,administration,
-  batteryService,batteryRoom,
+  batteryService,batteryRoom,craneMaintenance,
   gross,discount,total
  };
 }
@@ -3504,6 +3505,7 @@ function financeView(){
   ["Odzież robocza",c.clothing],
   ["Utrzymanie terenu i powierzchni",c.land],
   ["Konserwacja i utrzymanie floty",c.maintenance],
+  ["Serwis i utrzymanie suwnic",c.craneMaintenance],
   ["Zaplecze socjalne i techniczne",c.facilities],
   ["Zewnętrzna firma sprzątająca",c.cleaningCompany],
   ["Administracja i koszty stałe",c.administration]

@@ -2943,9 +2943,15 @@ function staffView(){
  </div>
  `:""}
 
- <div class="grid" style="margin-top:12px">${S.employees.map(e=>{
+${S.employees.map(e=>{
   const basicReady=!e.trainedBasic&&S.money>=1800;
   const advancedReady=e.trainedBasic&&!e.trainedAdvanced&&S.money>=3200;
+  const craneReady=!e.trainedCrane&&S.money>=1200;
+  const craneText=e.trainedCrane
+   ?"Uprawnienia już zdobyte"
+   :S.money<1200
+    ?"Wymagania: 1 200 zł"
+    :"Wymagania: brak wcześniejszego kursu";
   const basicText=e.trainedBasic?"Szkolenie już ukończone":S.money<1800?"Wymagania: 1 800 zł":"Wymagania: brak wcześniejszego szkolenia";
   const advancedText=e.trainedAdvanced?"Szkolenie już ukończone":!e.trainedBasic?"Wymagania: ukończone szkolenie podstawowe i 3 200 zł":S.money<3200?"Wymagania: 3 200 zł":"Wymagania: szkolenie podstawowe ukończone";
   let promotionReady=false,promotionText="";
@@ -2992,6 +2998,10 @@ function staffView(){
   <div class="action-group">
    <button onclick="trainEmployee(${e.id},'advanced')" ${advancedReady?"":"disabled"}>Szkolenie zaawansowane · 3200 zł</button>
    <div class="action-requirement">${advancedText}</div>
+  </div>
+    <div class="action-group">
+   <button onclick="trainEmployee(${e.id},'crane')" ${craneReady?"":"disabled"}>Kurs operatora suwnicy · 1 200 zł</button>
+   <div class="action-requirement">${craneText}</div>
   </div>
   <div class="action-group">
    <button onclick="promoteEmployee(${e.id})" ${promotionReady?"":"disabled"}>Awans</button>

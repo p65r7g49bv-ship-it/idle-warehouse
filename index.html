@@ -5223,6 +5223,16 @@ const transportContracts=activeContracts()
 
 const contractRates=new Map();
 
+const availableCrane=S.warehouse.cranes.some(crane=>
+ Number(crane.serviceUntilHour||0)<=S.gameHour
+);
+
+const craneOperatorPresent=activeWorkers.some(e=>
+ e.trainedCrane===true
+);
+
+const craneReady=availableCrane&&craneOperatorPresent;
+
 transportContracts.forEach(contract=>{
  let rate=0;
 
@@ -5230,14 +5240,34 @@ transportContracts.forEach(contract=>{
   const vehicleLoad=MODELS[operator.vehicle.model]?.load||0;
 
   if(
- !contract.special&&
- vehicleLoad<Number(contract.load||0)
-)return;
+   !contract.special&&
+   vehicleLoad<Number(contract.load||0)
+  )return;
 
- const eligibleCount=transportContracts.filter(other=>
- other.special||
- vehicleLoad>=Number(other.load||0)
-).length;
+  if(
+   contract.special&&
+   contract.requiresForklift&&
+   !operator.vehicle
+  )return;
+
+  if(contract.special&&contract.requiresCrane&&!craneReady){
+   return;
+  }
+
+  const eligibleCount=transportContracts.filter(other=>{
+   if(
+    !other.special&&
+    vehicleLoad<Number(other.load||0)
+   )return false;
+
+   if(
+    other.special&&
+    other.requiresCrane&&
+    !craneReady
+   )return false;
+
+   return true;
+  }).length;
 
   if(eligibleCount>0){
    rate+=employeePalletRate(operator.worker)/eligibleCount;

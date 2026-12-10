@@ -4715,8 +4715,9 @@ render();
 const operationalForklifts=forklifts();
 
 if(o.special){
- if(operationalForklifts.length===0){
-  alert("Brak sprawnego wózka widłowego. Każdy kontrakt specjalny wymaga przynajmniej jednego wózka.");
+
+ if(o.requiresForklift&&operationalForklifts.length===0){
+  alert("Brak sprawnego wózka widłowego. Ten kontrakt wymaga przynajmniej jednego wózka.");
   return;
  }
 
@@ -4744,6 +4745,7 @@ if(o.special){
    return;
   }
  }
+
 }else{
  const suitableForklift=operationalForklifts.some(v=>
   (MODELS[v.model]?.load||0)>=o.load
@@ -4754,7 +4756,6 @@ if(o.special){
   return;
  }
 }
-
 if(o.storage>S.warehouse.capacity*2){
  alert("Magazyn ma zbyt małą pojemność.");
  return;

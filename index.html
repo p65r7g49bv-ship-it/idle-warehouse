@@ -1460,7 +1460,15 @@ function log(text){
  updateChat();
 }
 function activeContracts(){return S.contracts.filter(c=>!c.done&&!c.failed)}
-function contractLimit(){return 2+S.upgrades.planning}
+function contractLimit(){
+ const reputation=Number(S.rep)||0;
+ const shifts=Number(S.shiftCount)||1;
+
+ if(reputation>=301&&shifts>=3)return 10;
+ if(reputation>=101&&shifts>=2)return 7;
+
+ return 3;
+}
  function batteryChargingHours(charge){
  const baseHours=(100-charge)/10;
  return Math.max(

@@ -392,9 +392,35 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
  display:block;
 }
 
-.chat-forklift.has-boxes .forklift-pallet,
-.chat-forklift.has-boxes .forklift-boxes{
- display:block;
+/* POŚCIG I WYBUCH WÓZKÓW */
+.chat-forklift.chasing{
+ filter:hue-rotate(155deg) saturate(1.5);
+}
+
+.chat-forklift-explosion{
+ position:absolute;
+ width:70px;
+ height:70px;
+ margin-left:-35px;
+ margin-top:-35px;
+ border-radius:50%;
+ pointer-events:none;
+ z-index:5;
+ background:radial-gradient(
+  circle,
+  #fff9b0 0%,
+  #ffbd38 25%,
+  #f05b24 48%,
+  rgba(240,60,20,0) 72%
+ );
+ animation:chatForkliftBoom .65s ease-out forwards;
+}
+
+@keyframes chatForkliftBoom{
+ 0%{transform:scale(.15);opacity:0}
+ 20%{transform:scale(1.4);opacity:1}
+ 65%{transform:scale(1.9);opacity:.9}
+ 100%{transform:scale(2.5);opacity:0}
 }
 /* Wymagania dla szkoleń i awansów */
 .action-group{

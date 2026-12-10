@@ -798,6 +798,8 @@ calendarDate:"2026-06-01",
  controllerUntilDate:"",
  pendingEvent:null,lastSeen:Date.now(),taxCycleRevenue:0,
 repEventShiftCount:0,
+chatForkliftChasePending:false,
+chatForkliftNoForkliftUntilHour:0,
 palletRepairUntilHour:0,
 palletRepairWorkerId:null,
 staffReductionUntilHour:0,
@@ -963,12 +965,12 @@ function migrate(data){
    Math.floor(Number(data.achievements?.maxFleet)||0)
   )
  };
-  merged.transportManagers=Math.max(
+merged.chatForkliftChasePending=
+  data.chatForkliftChasePending===true;
+
+merged.chatForkliftNoForkliftUntilHour=Math.max(
   0,
-  Math.min(
-   3,
-   Math.floor(Number(data.transportManagers)||0)
-  )
+  Math.floor(Number(data.chatForkliftNoForkliftUntilHour)||0)
  );
   merged.controllerUntilDate=
   typeof data.controllerUntilDate==="string"
@@ -5224,8 +5226,19 @@ function tickFrame(now){
 function hourlyTick(){
  if(S.rescue.bankrupt)return;
 
- S.gameHour++;
- S.dayHours++;
+S.gameHour++;
+S.dayHours++;
+
+// LOSOWY POŚCIG WÓZKÓW NA CZACIE — 40% NA ZMIANĘ
+if(
+ S.dayHours%8===0&&
+ !S.chatForkliftChasePending&&
+ S.gameHour>=Number(S.chatForkliftNoForkliftUntilHour||0)&&
+ Math.random()<0.40
+){
+ S.chatForkliftChasePending=true;
+ saveGame();
+}
 
  // ZAKOŃCZENIE SERWISU SUWNIC
  S.warehouse.cranes.forEach(crane=>{

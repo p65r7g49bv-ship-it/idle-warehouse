@@ -1922,6 +1922,7 @@ function startChatForklift(){
  requestAnimationFrame(chatForkliftStep);
 }
 
+
 function chatForkliftStep(now){
  const s=chatForkliftState;
  const el=document.getElementById("chatForklift");
@@ -1935,35 +1936,62 @@ function chatForkliftStep(now){
 
  const width=lane.clientWidth;
  const height=lane.clientHeight;
-
- const dt=s.lastTime
-  ?Math.min((now-s.lastTime)/1000,0.05)
-  :0;
-
+ const dt=s.lastTime?Math.min((now-s.lastTime)/1000,0.05):0;
  s.lastTime=now;
 
+ let chaser=document.getElementById("chatForkliftChaser");
+
+ // CAŁA ZMIANA BEZ WÓZKÓW PO ZDERZENIU
+ if(Number(S.chatForkliftNoForkliftUntilHour||0)>S.gameHour){
+  el.style.opacity="0";
+  el.style.visibility="hidden";
+  if(chaser){
+   chaser.style.opacity="0";
+   chaser.style.visibility="hidden";
+  }
+  requestAnimationFrame(chatForkliftStep);
+  return;
+ }
+
+ // KONIEC PRZERWY
+ if(Number(S.chatForkliftNoForkliftUntilHour||0)>0){
+  S.chatForkliftNoForkliftUntilHour=0;
+  saveGame();
+ }
+
+ // NORMALNY WÓZEK
  if(!s.visible){
   el.style.opacity="0";
   el.style.visibility="hidden";
-
-  if(now>=s.waitUntil){
-   forkliftSpawn(now,width,height);
-  }
-  else{
+  if(now>=s.waitUntil)forkliftSpawn(now,width,height);
+  else if(!S.chatForkliftChasePending){
    requestAnimationFrame(chatForkliftStep);
    return;
   }
  }
 
- // Losowe zakręty o 90 stopni
+ // START POŚCIGU
+ if(S.chatForkliftChasePending&&!chaser){
+  if(!s.visible)forkliftSpawn(now,width,height);
+
+  chaser=el.cloneNode(true);
+  chaser.id="chatForkliftChaser";
+  chaser.classList.add("chasing");
+  lane.appendChild(chaser);
+
+  s.chaser={
+   x:s.x-55,
+   y:s.y+12
+  };
+ }
+
+ // RUCH GONIONEGO WÓZKA
  if(now>=s.turnAt){
   if(s.direction==="right"||s.direction==="left"){
    s.direction=Math.random()<0.5?"up":"down";
-  }
-  else{
+  }else{
    s.direction=Math.random()<0.5?"left":"right";
   }
-
   s.turnAt=now+forkliftRandom(350,850);
  }
 
@@ -1975,40 +2003,85 @@ function chatForkliftStep(now){
  };
 
  const d=directions[s.direction];
-
  s.x+=d.x*s.speed*dt;
  s.y+=d.y*s.speed*dt;
 
- // Wyjazd poza ekran — zniknięcie i przerwa
- if(
-  s.x<-50||
-  s.x>width+50||
-  s.y<-50||
-  s.y>height+50
+ const chasing=!!S.chatForkliftChasePending&&!!chaser;
+
+ if(chasing){
+  // Podczas pościgu pierwszy wózek nie może uciec poza trasę
+  s.x=Math.max(32,Math.min(width-32,s.x));
+  s.y=Math.max(20,Math.min(height-20,s.y));
+ }else if(
+  s.x<-50||s.x>width+50||
+  s.y<-50||s.y>height+50
  ){
   s.visible=false;
   s.waitUntil=now+forkliftRandom(900,2200);
-
   el.style.opacity="0";
   el.style.visibility="hidden";
-
   requestAnimationFrame(chatForkliftStep);
   return;
  }
 
- // Losowy ładunek
  el.classList.toggle("has-pallet",s.cargo!=="empty");
  el.classList.toggle("has-boxes",s.cargo==="boxes");
-
- // Pozycja i kierunek
  el.style.left=(s.x-32)+"px";
  el.style.top=(s.y-18)+"px";
  el.style.transform="rotate("+d.angle+"deg)";
  el.style.visibility="visible";
  el.style.opacity="1";
 
+ // DRUGI WÓZEK GONI PIERWSZY
+ if(chasing){
+  const c=s.chaser;
+  const dx=s.x-c.x;
+  const dy=s.y-c.y;
+  const distance=Math.hypot(dx,dy);
+  const angle=Math.atan2(dy,dx);
+
+  const chaseSpeed=155;
+  c.x+=Math.cos(angle)*chaseSpeed*dt;
+  c.y+=Math.sin(angle)*chaseSpeed*dt;
+
+  chaser.style.left=(c.x-32)+"px";
+  chaser.style.top=(c.y-18)+"px";
+  chaser.style.transform="rotate("+(angle*180/Math.PI)+"deg)";
+  chaser.style.visibility="visible";
+  chaser.style.opacity="1";
+
+  // ZDERZENIE I WYBUCH
+  if(distance<38){
+   const boom=document.createElement("div");
+   boom.className="chat-forklift-explosion";
+   boom.style.left=((s.x+c.x)/2)+"px";
+   boom.style.top=((s.y+c.y)/2)+"px";
+   lane.appendChild(boom);
+
+   el.style.opacity="0";
+   el.style.visibility="hidden";
+   chaser.style.opacity="0";
+   chaser.style.visibility="hidden";
+
+   chaser.remove();
+   s.chaser=null;
+   s.visible=false;
+   s.waitUntil=0;
+
+   S.chatForkliftChasePending=false;
+   S.chatForkliftNoForkliftUntilHour=S.gameHour+8;
+   saveGame();
+
+   setTimeout(()=>boom.remove(),750);
+
+   requestAnimationFrame(chatForkliftStep);
+   return;
+  }
+ }
+
  requestAnimationFrame(chatForkliftStep);
 }
+
 function askWarehouseName(){
  const name=prompt("Podaj nazwę swojego magazynu:");
  if(name&&name.trim())S.warehouseName=name.trim().slice(0,35);

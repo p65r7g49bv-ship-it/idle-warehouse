@@ -6449,6 +6449,26 @@ function endDay(){
  const previousDate=getGameDate();
 
  S.calendarDate=getNextWorkingDate(previousDate);
+ // URUCHOMIENIE PRZEGLĄDU SUWNIC CO 30 DNI KALENDARZOWYCH
+S.warehouse.cranes.forEach(crane=>{
+ if(
+  crane.nextServiceDate&&
+  crane.nextServiceDate<=S.calendarDate&&
+  crane.serviceUntilHour<=S.gameHour
+ ){
+  crane.serviceUntilHour=S.gameHour+9;
+  crane.nextServiceDate=addCalendarDays(
+   crane.nextServiceDate,
+   30
+  );
+
+  log(
+   "Suwnica nr "+crane.id+
+   " została wyłączona z eksploatacji. "+
+   "Rozpoczęto bezpłatny przegląd techniczny (8 godzin)."
+  );
+ }
+});
  if(
   S.controllerUntilDate&&
   getGameDate()>=S.controllerUntilDate

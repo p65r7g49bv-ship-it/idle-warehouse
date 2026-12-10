@@ -4941,9 +4941,9 @@ function buyCrane(){
  w.cranes.push({
   id,
   serviceUntilHour:0,
-  nextServiceDay:S.day+30
+  nextServiceDate:addCalendarDays(getGameDate(),30)
  });
-
+ 
  log(
   "Zakupiono suwnicę magazynową nr "+id+
   ". Koszt: 90 000 zł."

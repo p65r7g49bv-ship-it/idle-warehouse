@@ -4742,7 +4742,7 @@ if(o.special){
    Number(crane.serviceUntilHour||0)<=S.gameHour
   );
 
-  const qualifiedOperator=S.employees.some(e=>
+  const qualifiedOperator=employeesForShift(getShift()).some(e=>
    e.trainedCrane===true
   );
 

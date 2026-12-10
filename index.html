@@ -3075,7 +3075,7 @@ function contractsView(){
    ${c.special?'<div class="special-label">★ KONTRAKT SPECJALNY</div>':""}
    <h3>${escapeHTML(c.company)}</h3>
 ${c.special?`
-<p>Wymagania sprzętowe: <b>Sprawny wózek widłowy</b></p>
+<p>Wymagania sprzętowe: <b>${c.requiresCrane?"Sprawny wózek widłowy, suwnica i operator z uprawnieniami":c.requiresForklift!==false?"Sprawny wózek widłowy — dowolny model":"Brak dodatkowych wymagań sprzętowych"}</b></p>
 ${c.requiresCrane?'<p>Wyposażenie dodatkowe: <b>Suwnica magazynowa</b></p><p>Personel: <b>Operator z uprawnieniami</b></p>':""}
 `:`<p>Wymagany udźwig: <b>${num(c.load)} kg</b></p>`}
    <p>Łączna liczba palet: <b>${num(total)}</b></p>
@@ -3202,8 +3202,8 @@ return `<div class="card ${o.special?"special-contract":""}">
    <p>Klient: <b>${escapeHTML(o.tierName||"Firma")}</b></p>
    <p>Tempo obsługi: <b>${o.p} palet/h</b></p>
    <p>Łączna liczba palet: <b>${num(total)} palet</b></p>
-  ${o.special?`
-<p>Wymagania sprzętowe: <b>Sprawny wózek widłowy — dowolny model</b></p>
+${o.special?`
+<p>Wymagania sprzętowe: <b>${o.requiresCrane?"Sprawny wózek widłowy, suwnica i operator z uprawnieniami":o.requiresForklift?"Sprawny wózek widłowy — dowolny model":"Brak dodatkowych wymagań sprzętowych"}</b></p>
 ${o.requiresCrane?'<p>Wyposażenie dodatkowe: <b>Suwnica magazynowa</b></p><p>Personel: <b>Operator z uprawnieniami</b></p>':""}
 `:`<p>Wymagany udźwig wózka: <b>${num(o.load)} kg</b></p>`}
    <p>Zajętość magazynu: ${num(o.storage)} miejsc</p>

@@ -556,12 +556,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
     <span class="stat-label">Reputacja</span>
     <span class="stat-icon">🏆</span>
    </div>
-   <strong><span id="repStat">0</span> / 100 pkt</strong>
-   <div class="stat-progress">
-    <div class="stat-progress-fill" id="repProgress"></div>
-   </div>
+<strong><span id="repStat">0</span> pkt</strong>
+<div class="stat-progress">
+ <div class="stat-progress-fill" id="repProgress"></div>
+</div>
   </div>
-  <div class="stat-note">Pozycja firmy na rynku</div>
+<div class="stat-note" id="repRangeNote">Lokalny przewoźnik · 0–30 pkt</div>
  </div>
 
  <div class="stat">
@@ -909,7 +909,21 @@ function reputationTitle(value=S.rep){
 
  return titles[reputationLevel(value)-1];
 }
+function reputationRange(value=S.rep){
+ const ranges=[
+  "0–30 pkt",
+  "31–60 pkt",
+  "61–100 pkt",
+  "101–150 pkt",
+  "151–225 pkt",
+  "226–300 pkt",
+  "301–400 pkt",
+  "401–499 pkt",
+  "500+ pkt"
+ ];
 
+ return ranges[reputationLevel(value)-1];
+}
 function changeReputation(amount,reason=""){
  const oldValue=Math.max(
   0,
@@ -2114,6 +2128,8 @@ function updateTop(){
  checkAchievements();
  document.getElementById("moneyStat").textContent=money(S.money);
  document.getElementById("repStat").textContent=num(S.rep);
+ document.getElementById("repRangeNote").textContent=
+ reputationTitle()+" · "+reputationRange();
  document.getElementById("monthlyCostStat").textContent=
   money(monthlyCosts());
  document.getElementById("dayStat").textContent=S.day;

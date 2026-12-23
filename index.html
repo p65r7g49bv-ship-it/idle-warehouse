@@ -3799,7 +3799,64 @@ function reportsView(){
  <div class="card"><h3>Reputacja i rozwój</h3><p>Reputacja: ${S.rep}</p><p>Poziom magazynu: ${S.warehouse.level}</p><p>Zmiany: ${S.shiftCount}</p></div></div>
  <div class="card" style="margin-top:12px"><h3>Pełny dziennik zdarzeń</h3>${renderLogs(100)}</div>`;
 }
+function contactView(){
+ return `
+ <h2>📩 Kontakt</h2>
 
+ <div class="card">
+  <h3>Masz problem z grą?</h3>
+  <p>
+   Znalazłeś błąd, masz pytanie lub chcesz zgłosić sugestię?
+   Napisz do twórcy Idle Warehouse.
+  </p>
+
+  <form
+   action="https://f.formglade.com/v1/f/LL6qBZmCDKnNMp"
+   method="POST"
+   data-formglade-form
+   style="display:flex;flex-direction:column;gap:12px"
+  >
+   <label>
+    Twój adres e-mail
+    <input
+     type="email"
+     name="email"
+     placeholder="twoj@email.pl"
+     required
+     style="width:100%;margin-top:5px"
+    >
+   </label>
+
+   <label>
+    Opis problemu lub wiadomości
+    <textarea
+     name="message"
+     placeholder="Opisz dokładnie, co się stało..."
+     required
+     rows="7"
+     style="width:100%;margin-top:5px;background:#101a27;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:7px;resize:vertical"
+    ></textarea>
+   </label>
+
+   <input
+    type="text"
+    name="_gotcha"
+    hidden
+    tabindex="-1"
+    autocomplete="off"
+   >
+
+   <button type="submit" disabled>
+    Wyślij wiadomość
+   </button>
+  </form>
+
+  <p class="small">
+   Odpowiedź otrzymasz na podany przez siebie adres e-mail.
+  </p>
+ </div>
+ `;
+}
 function renderLogs(count){
  return `<div class="logbox">${S.logs.slice(0,count).map(l=>{
   const eventTime=l.hour===undefined

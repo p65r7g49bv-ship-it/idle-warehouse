@@ -1358,6 +1358,238 @@ function saveGame(){
  }
 }
 
+function openHelpPanel(){
+ if(document.getElementById("helpPanel"))return;
+
+ const panel=document.createElement("div");
+ panel.id="helpPanel";
+
+ panel.style.cssText=`
+  position:fixed;
+  inset:0;
+  z-index:10001;
+  background:rgba(0,0,0,.85);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+ `;
+
+ panel.innerHTML=`
+  <div style="
+   background:#172536;
+   border:1px solid var(--line);
+   border-radius:12px;
+   padding:20px;
+   width:100%;
+   max-width:650px;
+   max-height:90vh;
+   overflow-y:auto;
+   box-shadow:0 10px 40px #0008;
+  ">
+   <h2>❔ Centrum pomocy</h2>
+
+   <p class="small">
+    Instrukcja obsługi przedsiębiorstwa Idle Warehouse.
+    Wybierz temat, który chcesz poznać.
+   </p>
+
+   <details open style="margin-top:16px">
+    <summary><b>🏭 Pierwsze kroki</b></summary>
+    <p>
+     Witaj w branży logistycznej! Twoim zadaniem jest
+     prowadzenie magazynu, zarządzanie pracownikami,
+     obsługa floty i realizowanie kontraktów.
+    </p>
+    <p>
+     Na początku zapoznaj się z dostępnymi ofertami,
+     możliwościami floty i zespołu. Nie przyjmuj zleceń,
+     których nie jesteś w stanie wykonać.
+    </p>
+    <p>
+     Obserwuj kapitał firmy i pamiętaj o kosztach
+     utrzymania przedsiębiorstwa.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>🚜 Flota wózków</b></summary>
+    <p>
+     W zakładce Flota zarządzasz wózkami widłowymi.
+     Możesz kupować własne maszyny lub korzystać
+     z wynajmu.
+    </p>
+    <p>
+     Kontroluj stan techniczny, zużycie i poziom
+     naładowania akumulatorów. Niesprawny lub
+     rozładowany wózek może ograniczyć pracę magazynu.
+    </p>
+    <p>
+     Pamiętaj, że zakup oznacza większy jednorazowy
+     wydatek, a wynajem wiąże się z regularnymi opłatami.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>👷 Pracownicy</b></summary>
+    <p>
+     Pracownicy odpowiadają za obsługę operacji
+     magazynowych. Ich możliwości zależą między innymi
+     od stanowiska, doświadczenia i zdobytych kwalifikacji.
+    </p>
+    <p>
+     Zatrudniaj ludzi, rozwijaj ich umiejętności
+     i pamiętaj o wynagrodzeniach.
+     Odpowiednio dobrany zespół zwiększa możliwości firmy.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>📦 Magazyn</b></summary>
+    <p>
+     Magazyn określa, ile palet możesz jednocześnie
+     przechowywać. Zwracaj uwagę na wykorzystanie
+     dostępnych miejsc oraz stan techniczny obiektu.
+    </p>
+    <p>
+     Zaniedbanie magazynu może ograniczyć przyjmowanie
+     nowych palet, a w skrajnych przypadkach całkowicie
+     zatrzymać działalność.
+    </p>
+    <p>
+     Rozbudowa zwiększa pojemność i możliwości
+     operacyjne przedsiębiorstwa.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>📑 Kontrakty</b></summary>
+    <p>
+     Kontrakty są podstawowym źródłem przychodów firmy.
+     Wybieraj zlecenia odpowiednie do możliwości
+     magazynu, floty i pracowników.
+    </p>
+    <p>
+     <b>Kontrakty zwykłe</b> – standardowe zlecenia
+     transportowe.
+    </p>
+    <p>
+     <b>Kontrakty długoterminowe</b> – wymagają
+     udostępnienia powierzchni magazynowej przez
+     określony czas.
+    </p>
+    <p>
+     <b>Kontrakty specjalne</b> – bardziej wymagające
+     zlecenia z atrakcyjniejszym wynagrodzeniem.
+    </p>
+    <p>
+     Niedotrzymanie warunków kontraktu może oznaczać
+     karę finansową i utratę reputacji.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>💰 Finanse</b></summary>
+    <p>
+     W zakładce Finanse kontrolujesz sytuację
+     ekonomiczną przedsiębiorstwa.
+    </p>
+    <p>
+     Śledź przychody, wydatki, koszty utrzymania
+     i zobowiązania podatkowe.
+    </p>
+    <p>
+     Pamiętaj, że regularne koszty mogą być pobierane
+     również wtedy, gdy firma nie realizuje nowych
+     kontraktów. Zachowuj rezerwę finansową.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>📈 Rozwój firmy</b></summary>
+    <p>
+     Inwestycje pozwalają zwiększać możliwości
+     przedsiębiorstwa. Możesz rozwijać logistykę,
+     automatyzację, szkolenia, utrzymanie magazynu
+     i inne obszary działalności.
+    </p>
+    <p>
+     Nie inwestuj całego kapitału jednocześnie.
+     Najpierw zadbaj o płynność finansową,
+     a następnie wybieraj ulepszenia odpowiadające
+     aktualnym potrzebom firmy.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>🏆 Reputacja</b></summary>
+    <p>
+     Reputacja odzwierciedla pozycję firmy na rynku.
+     Zdobywasz ją przede wszystkim poprzez prawidłowe
+     realizowanie kontraktów.
+    </p>
+    <p>
+     Wyższa reputacja otwiera dostęp do kolejnych
+     poziomów działalności i bardziej wymagających
+     możliwości biznesowych.
+    </p>
+    <p>
+     Nieudane kontrakty mogą obniżyć reputację.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>📅 Czas i kalendarz</b></summary>
+    <p>
+     Czas w grze płynie automatycznie podczas
+     aktywnej rozgrywki. Dzień pracy podzielony
+     jest na zmiany.
+    </p>
+    <p>
+     Kalendarz pokazuje aktualną datę, weekendy
+     i święta. Nie wszystkie dni są dniami roboczymi.
+    </p>
+    <p>
+     Obserwuj zegar i planuj działania z wyprzedzeniem.
+    </p>
+   </details>
+
+   <details style="margin-top:12px">
+    <summary><b>💾 Zapis i kopie zapasowe</b></summary>
+    <p>
+     Gra automatycznie zapisuje postęp w pamięci
+     przeglądarki.
+    </p>
+    <p>
+     W przycisku „Zapisz grę” znajdziesz również
+     możliwość pobrania kopii zapasowej oraz
+     przywrócenia wcześniejszego zapisu.
+    </p>
+    <p>
+     Zalecamy regularne pobieranie kopii i przechowywanie
+     jej poza urządzeniem, na którym grasz.
+    </p>
+   </details>
+
+   <div style="margin-top:20px">
+    <button onclick="closeHelpPanel()" style="width:100%">
+     Zamknij pomoc
+    </button>
+   </div>
+  </div>
+ `;
+
+ panel.addEventListener("click",function(event){
+  if(event.target===panel)closeHelpPanel();
+ });
+
+ document.body.appendChild(panel);
+}
+
+function closeHelpPanel(){
+ document.getElementById("helpPanel")?.remove();
+}
+
 function openSavePanel(){
  if(document.getElementById("savePanel"))return;
 

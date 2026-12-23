@@ -17,8 +17,7 @@ W Idle Warehouse możesz między innymi:
 - zarządzać magazynem i jego pojemnością,
 - zatrudniać oraz szkolić pracowników,
 - kupować i wynajmować wózki widłowe,
-
-  rozwijać flotę i infrastrukturę,
+- rozwijać flotę i infrastrukturę,
 - realizować zwykłe, specjalne i długoterminowe kontrakty dzięki którym zarobisz pieniądze w grze,
 - budować reputację i zdobywać osiągnięcia,
 - planować rozwój firmy i pilnować jej finansów.

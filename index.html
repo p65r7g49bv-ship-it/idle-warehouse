@@ -1506,6 +1506,8 @@ function importSave(){
  const reader=new FileReader();
 
  reader.onload=function(){
+  const previousState=S;
+
   try{
    const backup=JSON.parse(reader.result);
 
@@ -1548,6 +1550,7 @@ function importSave(){
    location.reload();
 
   }catch(error){
+   S=previousState;
    console.error("Błąd importu zapisu:",error);
    alert("Nie udało się przywrócić kopii. Aktualny zapis pozostał bez zmian.");
   }

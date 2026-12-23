@@ -24,9 +24,9 @@ W Idle Warehouse możesz między innymi:
 
 ## Status projektu
 
-**Early Access — projekt rozwijany**
+**Early Access**
 
-Idle Warehouse jest niezależnym projektem hobbystycznym rozwijanym tylko przeze mnie. Gra jest stale rozwijana i może zawierać błędy, niedopracowane mechaniki lub zmiany w balansie rozgrywki. Funkcje i zasady gry mogą ulegać zmianom w kolejnych aktualizacjach.
+Gra jest stale rozwijana i może zawierać błędy, niedopracowane mechaniki lub zmiany w balansie rozgrywki. Funkcje i zasady gry mogą ulegać zmianom w kolejnych aktualizacjach.
 
 ## Twórca
 

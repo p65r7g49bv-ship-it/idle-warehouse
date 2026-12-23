@@ -558,7 +558,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
   <div class="small" id="warehouseHeading">Centrum logistyczne</div>
  </div>
  <div class="row">
-  <button onclick="saveGame()">💾 Zapisz</button>
+  <button onclick="openSavePanel()">💾 Zapisz grę</button>
   <span class="tag">Wersja 4.0</span>
  </div>
 </header>
@@ -1342,11 +1342,222 @@ v.batteryChargingUntilHour=Math.max(
 }
 
 function saveGame(){
- if(saving)return;
+ if(saving)return false;
+
  saving=true;
- try{localStorage.setItem(KEY,JSON.stringify(S))}
- catch(e){console.warn("Błąd zapisu",e)}
- saving=false;
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(S));
+  return true;
+ }catch(e){
+  console.warn("Błąd zapisu",e);
+  return false;
+ }finally{
+  saving=false;
+ }
+}
+
+function openSavePanel(){
+ if(document.getElementById("savePanel"))return;
+
+ const panel=document.createElement("div");
+ panel.id="savePanel";
+
+ panel.style.cssText=`
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  background:rgba(0,0,0,.8);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+ `;
+
+ panel.innerHTML=`
+  <div style="
+   background:#172536;
+   border:1px solid var(--line);
+   border-radius:12px;
+   padding:20px;
+   width:100%;
+   max-width:440px;
+   max-height:90vh;
+   overflow-y:auto;
+   box-shadow:0 10px 40px #0008;
+  ">
+   <h2>💾 Zarządzanie zapisem</h2>
+
+   <p class="small">
+    Zapisz postępy, pobierz kopię zapasową
+    lub przywróć wcześniejszy zapis.
+   </p>
+
+   <div style="margin:18px 0">
+    <h3>1. Zapis lokalny</h3>
+    <p class="small">
+     Zapisuje aktualny postęp w tej przeglądarce.
+    </p>
+    <button onclick="manualSave()" style="width:100%">
+     💾 Zapisz grę teraz
+    </button>
+   </div>
+
+   <div style="margin:18px 0">
+    <h3>2. Kopia zapasowa</h3>
+    <p class="small">
+     Pobierz plik z całym postępem firmy.
+    </p>
+    <button onclick="exportSave()" style="width:100%">
+     📥 Pobierz kopię zapasową
+    </button>
+   </div>
+
+   <div style="margin:18px 0">
+    <h3>3. Przywracanie zapisu</h3>
+    <p class="small">
+     Wybierz wcześniej pobrany plik JSON.
+     Przywrócenie zastąpi aktualny postęp.
+    </p>
+    <input
+     type="file"
+     id="backupFile"
+     accept=".json,application/json"
+     style="width:100%;margin:8px 0"
+    >
+    <button onclick="importSave()" style="width:100%">
+     📤 Przywróć kopię zapasową
+    </button>
+   </div>
+
+   <button
+    onclick="closeSavePanel()"
+    style="width:100%;margin-top:10px"
+   >
+    Zamknij
+   </button>
+  </div>
+ `;
+
+ panel.addEventListener("click",function(event){
+  if(event.target===panel)closeSavePanel();
+ });
+
+ document.body.appendChild(panel);
+}
+
+function closeSavePanel(){
+ document.getElementById("savePanel")?.remove();
+}
+
+function manualSave(){
+ if(saveGame()){
+  alert("Gra została zapisana pomyślnie.");
+ }else{
+  alert("Nie udało się zapisać gry. Sprawdź dostępne miejsce w przeglądarce.");
+ }
+}
+
+function exportSave(){
+ if(!saveGame()){
+  alert("Nie udało się przygotować kopii zapasowej.");
+  return;
+ }
+
+ const backup={
+  app:"Idle Warehouse",
+  formatVersion:1,
+  gameVersion:"4.0",
+  exportedAt:new Date().toISOString(),
+  save:S
+ };
+
+ const blob=new Blob(
+  [JSON.stringify(backup,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ const date=new Date().toISOString().slice(0,10);
+
+ link.href=url;
+ link.download="Idle-Warehouse-backup-"+date+".json";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function importSave(){
+ const input=document.getElementById("backupFile");
+ const file=input?.files?.[0];
+
+ if(!file){
+  alert("Najpierw wybierz plik kopii zapasowej.");
+  return;
+ }
+
+ if(!confirm(
+  "Czy na pewno chcesz przywrócić ten zapis? Aktualny postęp zostanie zastąpiony."
+ ))return;
+
+ const reader=new FileReader();
+
+ reader.onload=function(){
+  try{
+   const backup=JSON.parse(reader.result);
+
+   if(
+    backup.app!=="Idle Warehouse"||
+    backup.formatVersion!==1||
+    !backup.save||
+    !Array.isArray(backup.save.employees)||
+    !Array.isArray(backup.save.fleet)||
+    !Array.isArray(backup.save.contracts)||
+    !Array.isArray(backup.save.offers)||
+    !Array.isArray(backup.save.logs)||
+    !Number.isFinite(Number(backup.save.money))
+   ){
+    throw new Error("Nieprawidłowy format kopii zapasowej.");
+   }
+
+   const restored=migrate(backup.save);
+
+   if(
+    !Array.isArray(restored.employees)||
+    !Array.isArray(restored.fleet)||
+    !Array.isArray(restored.contracts)
+   ){
+    throw new Error("Niekompletne dane zapisu.");
+   }
+
+   const previousSave=localStorage.getItem(KEY);
+
+   S=restored;
+
+   if(!saveGame()){
+    if(previousSave!==null){
+     localStorage.setItem(KEY,previousSave);
+    }
+    throw new Error("Nie udało się zapisać przywróconych danych.");
+   }
+
+   alert("Zapis przywrócono pomyślnie. Gra zostanie uruchomiona ponownie.");
+   location.reload();
+
+  }catch(error){
+   console.error("Błąd importu zapisu:",error);
+   alert("Nie udało się przywrócić kopii. Aktualny zapis pozostał bez zmian.");
+  }
+ };
+
+ reader.onerror=function(){
+  alert("Nie udało się odczytać wybranego pliku.");
+ };
+
+ reader.readAsText(file);
 }
 
 function num(n){return Math.round(Number(n)||0).toLocaleString("pl-PL")}

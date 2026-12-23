@@ -2490,7 +2490,8 @@ function render(){
   contracts:contractsView,
   development:developmentView,
   finance:financeView,
-  reports:reportsView
+  reports:reportsView,
+  contact:contactView
  };
 
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===activeTab));
